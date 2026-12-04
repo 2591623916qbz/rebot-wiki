@@ -1,0 +1,2494 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>reBot B601-DM 具身智能研一全攻略| StudyWiki</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            seeed: {
+              green: '#8fc31f',
+              light: '#a3dc29',
+              dark: '#729e15',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <!-- 性能优化与主题变量：系统字体零阻塞、移除核显耗性能毛玻璃、布局隔离 -->
+  <style>
+    :root {
+      --bg-main: #f8fafc;
+      --bg-sidebar: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-code: #0f172a;
+      --border-color: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+    }
+    html.dark {
+      --bg-main: #141517;
+      --bg-sidebar: #1b1c1f;
+      --bg-card: #1e2024;
+      --bg-code: #0d0e11;
+      --border-color: #2c2f36;
+      --text-main: #e6e8ec;
+      --text-muted: #94a3b8;
+    }
+    html, body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      text-rendering: optimizeSpeed;
+      -webkit-font-smoothing: antialiased;
+      margin: 0;
+      padding: 0;
+    }
+    pre, code {
+      font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+    /* 自定义细滚动条 */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(143, 195, 31, 0.7); }
+
+    /* Seeed Wiki 风格侧边栏分类标题 */
+    .seeed-cat-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #8fc31f;
+      padding: 12px 12px 6px 12px;
+      margin-top: 6px;
+    }
+    .doc-content > div, #hub-notes-list > div, #page-notes-section {
+      contain: layout style;
+    }
+    .toc-link-active {
+      color: #8fc31f !important;
+      border-left-color: #8fc31f !important;
+      font-weight: 600;
+    }
+    /* 纯 CSS 细节折叠箭头 */
+    details > summary { list-style: none; cursor: pointer; }
+    details > summary::-webkit-details-marker { display: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-[#8fc31f]/30 selection:text-[#8fc31f]">
+
+  <!-- =====================================================================
+       TOP NAVIGATION BAR (Seeed Wiki Style)
+  ====================================================================== -->
+  <header class="sticky top-0 z-40 h-14 border-b flex items-center justify-between px-3 sm:px-5"
+          style="background-color: var(--bg-sidebar); border-color: var(--border-color);">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <button id="mobile-menu-btn" onclick="toggleMobileSidebar()"
+              class="lg:hidden p-2 rounded-lg border hover:border-[#8fc31f] transition"
+              style="border-color: var(--border-color);" aria-label="打开菜单">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <button onclick="navigateTo('overview')" class="flex items-center gap-2 text-left group min-w-0">
+        <div class="w-7 h-7 rounded-lg bg-[#8fc31f] text-[#111214] font-black flex items-center justify-center text-sm shrink-0 shadow-sm">R</div>
+        <div class="truncate">
+          <span class="font-extrabold text-sm sm:text-base tracking-tight group-hover:text-[#8fc31f] transition">reBot B601-DM</span>
+          <span class="hidden md:inline-block ml-1.5 text-[11px] font-mono px-1.5 py-0.5 rounded bg-[#8fc31f]/15 text-[#8fc31f]">具身研一Wiki</span>
+        </div>
+      </button>
+
+      <!-- 快捷顶栏导航 -->
+      <nav class="hidden xl:flex items-center gap-1 ml-4 text-xs font-medium">
+        <button onclick="navigateTo('overview')" class="px-2.5 py-1.5 rounded-lg hover:bg-white/5 hover:text-[#8fc31f] transition">总览路线</button>
+        <button onclick="navigateTo('resources')" class="px-2.5 py-1.5 rounded-lg hover:bg-white/5 hover:text-[#8fc31f] transition">📺 资源导航(31)</button>
+        <button onclick="navigateTo('notes-hub')" class="px-2.5 py-1.5 rounded-lg hover:bg-white/5 hover:text-[#8fc31f] transition flex items-center gap-1.5">
+          <span>📝 笔记汇总</span>
+          <span id="global-notes-count" class="px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#8fc31f]/20 text-[#8fc31f]">0</span>
+        </button>
+        <button onclick="navigateTo('debug-book')" class="px-2.5 py-1.5 rounded-lg hover:bg-white/5 hover:text-[#8fc31f] transition">🐛 排错手册</button>
+        <button onclick="navigateTo('workstation')" class="px-2.5 py-1.5 rounded-lg hover:bg-white/5 hover:text-[#8fc31f] transition">🖥️ 工作站配置</button>
+      </nav>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <!-- 全局进度胶囊 -->
+      <div class="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-lg border text-xs"
+           style="background-color: var(--bg-main); border-color: var(--border-color);" title="全部学习任务打卡总进度">
+        <span style="color: var(--text-muted);">总进度</span>
+        <div class="w-16 h-1.5 rounded-full bg-gray-600/30 overflow-hidden">
+          <div id="global-progress-bar" class="h-full bg-[#8fc31f] transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <span id="global-progress-text" class="font-mono font-bold text-[#8fc31f]">0%</span>
+      </div>
+
+      <!-- Ctrl+K 全局搜索 -->
+      <button onclick="openSearchModal()"
+              class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border text-xs hover:border-[#8fc31f] transition"
+              style="background-color: var(--bg-main); border-color: var(--border-color); color: var(--text-muted);">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+        <span class="hidden sm:inline">搜索</span>
+        <kbd class="hidden md:inline px-1.5 py-0.5 text-[10px] font-mono rounded border" style="border-color: var(--border-color);">Ctrl K</kbd>
+      </button>
+
+      <!-- 导出全部 Markdown -->
+      <button onclick="exportFullMarkdown()" title="导出全部打卡进度、笔记与排错记录为 Markdown"
+              class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-medium hover:border-[#8fc31f] hover:text-[#8fc31f] transition"
+              style="border-color: var(--border-color);">
+        <span>⬇ 导出MD</span>
+      </button>
+
+      <!-- 亮/暗切换 -->
+      <button id="theme-toggle-btn" onclick="toggleTheme()" title="切换亮色/暗色主题"
+              class="p-2 rounded-lg border hover:border-[#8fc31f] transition text-xs"
+              style="border-color: var(--border-color);">
+        🌙
+      </button>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       MAIN 3-COLUMN LAYOUT
+  ====================================================================== -->
+  <div class="flex-1 flex relative max-w-[1680px] w-full mx-auto">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="mobile-backdrop" onclick="toggleMobileSidebar(false)"
+         class="fixed inset-0 bg-black/60 z-40 hidden lg:hidden"></div>
+
+    <!-- LEFT SIDEBAR -->
+    <aside id="left-sidebar"
+           class="fixed lg:sticky top-14 left-0 z-50 lg:z-20 w-72 h-[calc(100vh-3.5rem)] border-r flex flex-col transition-transform duration-200 -translate-x-full lg:translate-x-0 shrink-0"
+           style="background-color: var(--bg-sidebar); border-color: var(--border-color);">
+      <div id="sidebar-nav" class="flex-1 overflow-y-auto px-2.5 pb-8 pt-1"></div>
+      <div class="p-3 border-t text-[11px] flex items-center justify-between"
+           style="border-color: var(--border-color); color: var(--text-muted);">
+        <span>B601-DM · 16周计划</span>
+        <button onclick="navigateTo('notes-hub')" class="text-[#8fc31f] hover:underline font-semibold">备份存档</button>
+      </div>
+    </aside>
+
+    <!-- CENTER DOCUMENT CONTENT -->
+    <main class="flex-1 min-w-0 px-4 sm:px-8 lg:px-10 py-6 sm:py-8">
+      <div id="main-content" class="max-w-4xl mx-auto doc-content"></div>
+    </main>
+
+    <!-- RIGHT TABLE OF CONTENTS (Desktop) -->
+    <aside class="hidden xl:block sticky top-14 w-60 h-[calc(100vh-3.5rem)] overflow-y-auto py-7 pr-4 pl-2 shrink-0">
+      <div class="border-l pl-3 space-y-4" style="border-color: var(--border-color);">
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wider mb-2.5" style="color: var(--text-muted);">本页大纲</div>
+          <div id="right-toc" class="space-y-1.5 text-xs"></div>
+        </div>
+        <div id="right-page-progress" class="pt-3 border-t hidden" style="border-color: var(--border-color);">
+          <div class="flex items-center justify-between text-[11px] mb-1.5">
+            <span style="color: var(--text-muted);">本页打卡</span>
+            <span id="right-page-progress-text" class="font-mono font-bold text-[#8fc31f]">0/0</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-gray-600/30 overflow-hidden">
+            <div id="right-page-progress-bar" class="h-full bg-[#8fc31f] transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- =====================================================================
+       CTRL+K GLOBAL SEARCH MODAL
+  ====================================================================== -->
+  <div id="search-modal" class="fixed inset-0 z-50 hidden items-start justify-center pt-16 sm:pt-24 px-4 bg-black/70" onclick="if(event.target===this) closeSearchModal()">
+    <div class="w-full max-w-2xl rounded-2xl border shadow-2xl overflow-hidden"
+         style="background-color: var(--bg-card); border-color: var(--border-color);">
+      <div class="flex items-center gap-2.5 px-4 py-3 border-b" style="border-color: var(--border-color);">
+        <svg class="w-4 h-4 text-[#8fc31f] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+        <input id="search-input" type="text" placeholder="搜索周次攻略、命令、31个视频/论文资源，或你的分类笔记..."
+               class="flex-1 bg-transparent outline-none text-sm" oninput="handleSearchInput(this.value)" />
+        <button onclick="closeSearchModal()" class="text-xs px-2 py-0.5 rounded border" style="border-color: var(--border-color); color: var(--text-muted);">ESC</button>
+      </div>
+      <div id="search-results" class="max-h-[60vh] overflow-y-auto p-3 space-y-3 text-sm"></div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-[#8fc31f] text-[#111214] font-bold text-xs shadow-xl opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <!-- =====================================================================
+       APPLICATION SCRIPT
+  ====================================================================== -->
+  <script>
+  (function() {
+    'use strict';
+
+    // =========================================================================
+    // 1. PERSISTENT STATE & CONSTANTS
+    // =========================================================================
+    const STORAGE_KEYS = {
+      CHECKS: 'rebot_wiki_deep_checks_v2',
+      NOTES: 'rebot_wiki_deep_notes_v2',
+      NOTE_ITEMS: 'rebot_wiki_deep_note_items_v3',
+      DEBUGS: 'rebot_wiki_deep_debugs_v2',
+      THEME: 'rebot_wiki_deep_theme_v2',
+      LAST_PAGE: 'rebot_wiki_deep_last_page_v3'
+    };
+
+    const VALID_PAGE_IDS = new Set([
+      'overview', 'w1', 'w2', 'w3', 'w4', 'w5', 'w6', 'w7', 'w8',
+      'w9', 'w10', 'w11', 'w12', 'w13', 'w14', 'w15', 'w16',
+      'p1', 'p2', 'p3', 'p4', 'resources', 'notes-hub', 'workstation', 'debug-book'
+    ]);
+
+    const NOTE_CATEGORIES = [
+      { id: '系统与环境', color: '#38bdf8', bg: 'rgba(56,189,248,0.12)', border: 'rgba(56,189,248,0.35)' },
+      { id: 'ROS2与仿真', color: '#8fc31f', bg: 'rgba(143,195,31,0.12)', border: 'rgba(143,195,31,0.35)' },
+      { id: '运动学与控制', color: '#f59e0b', bg: 'rgba(245,158,11,0.12)', border: 'rgba(245,158,11,0.35)' },
+      { id: 'PyTorch与算法', color: '#c084fc', bg: 'rgba(192,132,252,0.12)', border: 'rgba(192,132,252,0.35)' },
+      { id: 'LeRobot与策略', color: '#f43f5e', bg: 'rgba(244,63,94,0.12)', border: 'rgba(244,63,94,0.35)' },
+      { id: '硬件与画图', color: '#2dd4bf', bg: 'rgba(45,212,191,0.12)', border: 'rgba(45,212,191,0.35)' },
+      { id: '灵感与待办', color: '#94a3b8', bg: 'rgba(148,163,184,0.12)', border: 'rgba(148,163,184,0.35)' }
+    ];
+
+    const DEFAULT_DEMO_NOTES = [
+      {
+        id: 'demo-note-1',
+        pageId: 'w1',
+        category: '系统与环境',
+        title: '双系统时间同步与 Ubuntu 权限备忘',
+        content: '装完 Ubuntu 22.04 双系统切回 Windows 如果时间差 8 小时，在 Ubuntu 终端跑 `timedatectl set-local-rtc 1 --adjust-system-clock` 即可解决。后续接 USB-CAN 需要把用户加入 dialout 组。',
+        updatedAt: '示范笔记',
+        isDemo: true
+      },
+      {
+        id: 'demo-note-2',
+        pageId: 'w3',
+        category: 'ROS2与仿真',
+        title: 'TF2 坐标变换方向切记核对',
+        content: '机械臂基座 `base_link` 到末端 `ee_link` 的变换矩阵乘积顺序是从左到右（固定系）还是从右到左（自身动系），一定要用 `ros2 run tf2_ros tf2_echo base_link ee_link` 与 Pinocchio 算出来的结果交叉验证。',
+        updatedAt: '示范笔记',
+        isDemo: true
+      },
+      {
+        id: 'demo-note-3',
+        pageId: 'w10',
+        category: 'LeRobot与策略',
+        title: 'ACT 解决机械臂抖动的两个核心机制',
+        content: '1) `Action Chunking` 一次预测未来 k 步动作序列，减少误差累积；2) `Temporal Ensembling` 把历史多次预测在当前时刻做指数加权平均，相当于控制工程里的低通平滑滤波。',
+        updatedAt: '示范笔记',
+        isDemo: true
+      },
+      {
+        id: 'demo-note-4',
+        pageId: 'w15',
+        category: '硬件与画图',
+        title: '腕部相机支架设计防干涉要点',
+        content: '给 B601-DM 画手腕相机支架时，镜头光轴向下倾斜约 20–30 度能同时看到夹爪指尖和前方待抓取物体，同时给 USB 线预留弯折余量并加扎带固定槽，防止第 6 轴旋转时扯松接口。',
+        updatedAt: '示范笔记',
+        isDemo: true
+      }
+    ];
+
+    const DEFAULT_DEBUGS = [
+      {
+        id: 'dbg-1',
+        tag: 'ROS2 / 环境',
+        title: 'colcon build 找不到包或提示 python 路径冲突',
+        symptom: '在激活了 Conda 环境的情况下运行 colcon build 或 ros2 launch 报错 ModuleNotFoundError: No module named catkin_pkg / em。',
+        solution: 'ROS2 Humble 默认绑定系统自带的 Python 3.10。编译和运行 ROS2 节点前先执行 `conda deactivate` 退出 Conda，再 `source /opt/ros/humble/setup.bash`。'
+      },
+      {
+        id: 'dbg-2',
+        tag: '硬件 / USB-CAN',
+        title: '接真机时提示 Permission denied: /dev/ttyACM0 或 can0 无法启动',
+        symptom: 'Linux 普通用户默认没有串口与 SocketCAN 操作权限。',
+        solution: '执行 `sudo usermod -aG dialout $USER` 并重新登录；配置 udev 规则固定主臂、从臂和相机的设备符号链接，防止重启后端口号互换。'
+      }
+    ];
+
+    function getInitialPageId() {
+      const hashId = (window.location.hash || '').replace(/^#/, '').trim();
+      if (VALID_PAGE_IDS.has(hashId)) return hashId;
+      try {
+        const saved = localStorage.getItem(STORAGE_KEYS.LAST_PAGE);
+        if (VALID_PAGE_IDS.has(saved)) return saved;
+      } catch (e) {}
+      return 'overview';
+    }
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw !== null) return JSON.parse(raw);
+      } catch (e) {}
+      return fallback;
+    }
+
+    const state = {
+      currentPageId: getInitialPageId(),
+      checks: loadJSON(STORAGE_KEYS.CHECKS, {}),
+      notes: loadJSON(STORAGE_KEYS.NOTES, {}),
+      noteItems: loadJSON(STORAGE_KEYS.NOTE_ITEMS, [...DEFAULT_DEMO_NOTES]),
+      debugs: loadJSON(STORAGE_KEYS.DEBUGS, [...DEFAULT_DEBUGS]),
+      theme: localStorage.getItem(STORAGE_KEYS.THEME) || 'dark'
+    };
+
+    function saveChecks() { try { localStorage.setItem(STORAGE_KEYS.CHECKS, JSON.stringify(state.checks)); } catch(e){} }
+    function saveNoteItems() { try { localStorage.setItem(STORAGE_KEYS.NOTE_ITEMS, JSON.stringify(state.noteItems)); } catch(e){} }
+    function saveDebugs() { try { localStorage.setItem(STORAGE_KEYS.DEBUGS, JSON.stringify(state.debugs)); } catch(e){} }
+
+    function safeSaveLastPage(pid) {
+      try { localStorage.setItem(STORAGE_KEYS.LAST_PAGE, pid); } catch (e) {}
+      try {
+        const targetHash = '#' + pid;
+        if (window.location.hash !== targetHash && window.location.protocol !== 'about:') {
+          history.pushState(null, '', targetHash);
+        }
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 2. CURATED 31 RESOURCES DATABASE
+    // =========================================================================
+    const RESOURCES = [
+      { id: 'r1',  type: 'video', stage: 's1', title: '鱼香ROS《动手学ROS2》B站全套免费视频', desc: '零基础最友好的中文 ROS2 Humble 实战课，重点看第1-4章通信与第5-6章TF2/URDF。', url: 'https://space.bilibili.com/375375', tag: 'W1-W3 必看' },
+      { id: 'r2',  type: 'doc',   stage: 's1', title: '鱼香ROS《动手学ROS2》官方在线文档 + 一键安装', desc: '配套图文手册与 `wget http://fishros.com/install -O fishros && . fishros` 一键换源装ROS2工具。', url: 'https://fishros.com/d2lros2/', tag: 'W1 必用' },
+      { id: 'r3',  type: 'doc',   stage: 's1', title: 'Ubuntu 22.04.5 LTS 官方镜像下载', desc: '匹配 ROS2 Humble 与 B601-DM SDK 的长期支持版系统，下载 Desktop AMD64 ISO。', url: 'https://releases.ubuntu.com/jammy/', tag: 'W1 装机' },
+      { id: 'r4',  type: 'tool',  stage: 's1', title: 'Rufus 开源 U 盘启动盘制作工具', desc: 'Windows 下制作 Ubuntu 22.04 安装 U 盘，免费轻巧，分区选 GPT + UEFI。', url: 'https://rufus.ie/zh/', tag: 'W1 装机' },
+      { id: 'r5',  type: 'doc',   stage: 's1', title: 'Modern Robotics 官方免费电子书与开源库', desc: '西北大学 Kevin Lynch & Frank Park 经典教材免费 PDF，研一上精读第2、3、4、5、6、9章。', url: 'https://hades.mech.northwestern.edu/index.php/Modern_Robotics', tag: 'W2-W6 核心' },
+      { id: 'r6',  type: 'video', stage: 's1', title: 'Modern Robotics 官方配套短视频课程 (YouTube)', desc: '每节 5–10 分钟，动画极其直观，强烈推荐配合教材第3章刚体运动观看。', url: 'https://www.youtube.com/playlist?list=PLggLP4f-rq02vX0OQQ5vrCxbJrzamYDfx', tag: 'W2-W6 配套' },
+      { id: 'r7',  type: 'video', stage: 's1', title: '台大林沛群《机器人学》中文公开课 (B站)', desc: '把齐次变换矩阵、连杆坐标系与速度雅可比讲得非常透彻，适合建立几何直觉。', url: 'https://www.bilibili.com/video/BV1v4411H7ez/', tag: 'W2-W5 中文' },
+      { id: 'r8',  type: 'doc',   stage: 's1', title: 'Seeed Wiki：reBot Arm B601-DM 快速入门', desc: '官方硬件组装、24V 供电、USB-CAN 接线与达妙电机零点校准完整说明。', url: 'https://wiki.seeedstudio.com/cn/rebot_arm_b601_dm_getting_started/', tag: 'W3/W14 必读' },
+      { id: 'r9',  type: 'doc',   stage: 's1', title: 'Seeed Wiki：reBot Arm B601-DM ROS2 集成', desc: '获取官方 URDF 模型、RViz2 可视化启动命令与 ROS2 话题/服务 API 清单。', url: 'https://wiki.seeedstudio.com/cn/rebot_arm_b601_dm_ros2_integration/', tag: 'W3/W6 必读' },
+      { id: 'r10', type: 'code',  stage: 's1', title: 'Modern Robotics Python 官方代码库', desc: '极简无依赖的旋量正逆运动学与轨迹插值实现，适合第4周做正运动学交叉验证。', url: 'https://github.com/NxRLab/ModernRobotics', tag: 'W4 验证' },
+      { id: 'r11', type: 'code',  stage: 's1', title: 'Pinocchio 开源机器人刚体动力学库', desc: '纯 CPU 极速计算正逆运动学、雅可比与重力补偿，与 B601-DM 完美适配。', url: 'https://github.com/stack-of-tasks/pinocchio', tag: 'W4/运控' },
+      { id: 'r12', type: 'doc',   stage: 's1', title: 'ROS2 Humble 官方 TF2 坐标变换教程', desc: '权威掌握 Static Broadcaster、Listener 和坐标树调试命令 `view_frames`。', url: 'https://docs.ros.org/en/humble/Tutorials/Intermediate/Tf2/Tf2-Main.html', tag: 'W3 进阶' },
+
+      { id: 'r13', type: 'video', stage: 's2', title: '小土堆《PyTorch 深度学习快速入门教程》(B站)', desc: '节奏清晰、纯 CPU 可敲，重点刷 Tensor、Dataset/DataLoader、nn.Module 与完整训练套路。', url: 'https://www.bilibili.com/video/BV1hE411t7RN/', tag: 'W5-W7 必看' },
+      { id: 'r14', type: 'doc',   stage: 's2', title: '李沐《动手学深度学习》PyTorch 免费开源版', desc: '当作中文深度学习工具书，第7-9周查 CNN、ResNet、Attention 与 Transformer 原理。', url: 'https://zh.d2l.ai/', tag: 'W7-W9 工具书' },
+      { id: 'r15', type: 'doc',   stage: 's2', title: 'MoveIt 2 官方 Humble 机械臂规划教程', desc: '学习机械臂 OMPL 路径规划、碰撞检测与 Python/C++ 控制接口。', url: 'https://moveit.picknik.ai/humble/index.html', tag: 'W6/W8 必读' },
+      { id: 'r16', type: 'doc',   stage: 's2', title: 'OpenCV 相机标定与手眼标定数学原理文档', desc: '搞清楚内参矩阵 K、畸变系数以及 AX=XB 眼在手上 / 眼在手外标定关系。', url: 'https://docs.opencv.org/4.x/dc/dbb/tutorial_py_calibration.html', tag: 'W7 视觉' },
+      { id: 'r17', type: 'code',  stage: 's2', title: 'easy_handeye2 (ROS2 手眼标定开源包)', desc: '研一下接真机相机与 ArUco 标定板时直接可用的 ROS2 手眼标定工具。', url: 'https://github.com/marcoesposito1988/easy_handeye2', tag: 'W7/真机' },
+      { id: 'r18', type: 'tool',  stage: 's2', title: 'MuJoCo 物理引擎与 Python 绑定', desc: '纯 CPU 也能流畅跑机械臂动力学仿真，研一上无独显时替代 Isaac Sim 的最佳选择。', url: 'https://mujoco.org/', tag: 'W8 拓展' },
+
+      { id: 'r19', type: 'doc',   stage: 's3', title: 'Hugging Face《Robot Learning: A Tutorial》', desc: 'LeRobot 官方团队维护的免费系统教程，串讲生成模型、ACT、Diffusion Policy 与真机 RL。', url: 'https://huggingface.co/spaces/lerobot/robot-learning-tutorial', tag: 'W9-W11 必读' },
+      { id: 'r20', type: 'doc',   stage: 's3', title: 'Hugging Face 官方《Robotics Course》', desc: '互动式具身入门课，快速建立经典控制到端到端策略的知识体系并完成测验。', url: 'https://huggingface.co/learn/robotics-course/unit0/1', tag: 'W9 入门' },
+      { id: 'r21', type: 'video', stage: 's3', title: '3Blue1Brown《Transformer 注意力机制直观可视化》', desc: '20 分钟彻底建立 Self-Attention 和 Cross-Attention 的几何直觉，看懂 ACT 架构必备。', url: 'https://www.bilibili.com/video/BV13z421U7cs/', tag: 'W9 强推' },
+      { id: 'r22', type: 'paper', stage: 's3', title: 'ACT 原论文：Learning Fine-Grained Bimanual Manipulation', desc: 'Tony Zhao 等 (RSS 2023)，低成本硬件精细操作开山之作，必读 Action Chunking 与 CVAE。', url: 'https://arxiv.org/abs/2304.13705', tag: 'W10 精读' },
+      { id: 'r23', type: 'paper', stage: 's3', title: 'Diffusion Policy 原论文：Visuomotor Policy Learning via Action Diffusion', desc: 'Chi 等 (RSS 2023)，用扩散去噪解决多模态动作分布，具身策略基石论文。', url: 'https://arxiv.org/abs/2303.04137', tag: 'W11 精读' },
+      { id: 'r24', type: 'code',  stage: 's3', title: 'Hugging Face LeRobot 官方 GitHub 仓库', desc: '重点读 `lerobot/common/datasets`、`policies/act`、`policies/diffusion` 与 `scripts/train.py`。', url: 'https://github.com/huggingface/lerobot', tag: 'W12 源码' },
+      { id: 'r25', type: 'doc',   stage: 's3', title: 'Seeed Wiki：reBot B601-DM 与 LeRobot 集成', desc: '查看 B601-DM 遥操作数据采集格式、相机编号绑定、训练及真机推理命令。', url: 'https://wiki.seeedstudio.com/cn/rebot_arm_b601_dm_lerobot/', tag: 'W12/W14 必读' },
+
+      { id: 'r26', type: 'tool',  stage: 's4', title: 'Google Colab 云端 GPU (免费 T4)', desc: '无独显笔记本跑通 LeRobot `pusht` 仿真训练与推理闭环的零成本云端环境。', url: 'https://colab.research.google.com/', tag: 'W13 实操' },
+      { id: 'r27', type: 'tool',  stage: 's4', title: 'AutoDL 国内按小时弹性算力平台', desc: 'RTX 4090 约 1.5–2 元/小时，环境持久化不掉线，正经做实验比 Colab 免费版省心很多。', url: 'https://www.autodl.com/', tag: 'W13 平替' },
+      { id: 'r28', type: 'doc',   stage: 's4', title: 'LeRobot 官方 PushT 仿真数据集与模型库', desc: '浏览 Hugging Face Hub 上的 `lerobot/pusht` 数据格式与在线可视化回放。', url: 'https://huggingface.co/datasets/lerobot/pusht', tag: 'W13-W14 数据' },
+      { id: 'r29', type: 'tool',  stage: 's4', title: 'Fusion 360 教育免费版 / SolidWorks 机械画图', desc: '第15周用来设计腕部相机支架、桌面相机夹具与定制夹爪指尖，导出 STL 送 3D 打印。', url: 'https://www.autodesk.com/education/edu-software/overview', tag: 'W15 画图' },
+      { id: 'r30', type: 'code',  stage: 's4', title: 'Seeed reBot B601-DM 开源结构件图纸参考', desc: '对照官方开源结构尺寸测量末端法兰安装孔距，避免手腕相机支架发生干涉。', url: 'https://github.com/Seeed-Projects', tag: 'W15 图纸' },
+      { id: 'r31', type: 'doc',   stage: 's4', title: 'NVIDIA Isaac Lab 官方文档 (研一下独显进阶)', desc: '研一下配齐 16GB–24GB 显卡工作站后，进阶大规模并行强化学习与 Sim-to-Real 的首选平台。', url: 'https://isaac-sim.github.io/IsaacLab/', tag: '研一下预告' }
+    ];
+
+    // =========================================================================
+    // 3. UI COMPONENT HELPERS FOR RICH CONTENT
+    // =========================================================================
+    function escapeHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function resBadge(type) {
+      const map = {
+        video: { icon: '📺 视频', cls: 'bg-rose-500/15 text-rose-400 border-rose-500/30' },
+        doc:   { icon: '📖 文档', cls: 'bg-sky-500/15 text-sky-400 border-sky-500/30' },
+        paper: { icon: '📄 论文', cls: 'bg-purple-500/15 text-purple-400 border-purple-500/30' },
+        code:  { icon: '💻 代码', cls: 'bg-[#8fc31f]/15 text-[#8fc31f] border-[#8fc31f]/30' },
+        tool:  { icon: '🛠️ 工具', cls: 'bg-amber-500/15 text-amber-400 border-amber-500/30' }
+      };
+      const m = map[type] || map.doc;
+      return `<span class="px-2 py-0.5 rounded text-[11px] font-semibold border ${m.cls}">${m.icon}</span>`;
+    }
+
+    function renderResCards(ids) {
+      const list = ids.map(id => RESOURCES.find(r => r.id === id)).filter(Boolean);
+      return `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 my-4">
+          ${list.map(r => `
+            <a href="${r.url}" target="_blank" rel="noopener noreferrer"
+               class="group rounded-xl p-3.5 border transition hover:border-[#8fc31f] flex flex-col justify-between gap-2"
+               style="background-color: var(--bg-card); border-color: var(--border-color);">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  ${resBadge(r.type)}
+                  <span class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-white/5" style="color: var(--text-muted);">${r.tag}</span>
+                </div>
+                <div class="font-bold text-sm group-hover:text-[#8fc31f] transition leading-snug">${r.title} ↗</div>
+                <p class="text-xs mt-1 leading-relaxed" style="color: var(--text-muted);">${r.desc}</p>
+              </div>
+            </a>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    let codeBlockSeq = 0;
+    const CODE_STORE = {};
+
+    function codeBlock(lang, code) {
+      const id = 'cb-' + (++codeBlockSeq);
+      CODE_STORE[id] = code;
+      return `
+        <div class="my-3 rounded-xl overflow-hidden border" style="background-color: var(--bg-code); border-color: var(--border-color);">
+          <div class="flex items-center justify-between px-3.5 py-1.5 border-b text-[11px]" style="border-color: rgba(255,255,255,0.08); color: #94a3b8;">
+            <span class="font-mono uppercase">${lang}</span>
+            <button onclick="copyStoredCode('${id}')" class="hover:text-[#8fc31f] transition font-medium">📋 复制代码</button>
+          </div>
+          <pre class="p-3.5 overflow-x-auto text-xs leading-relaxed text-slate-200"><code>${escapeHTML(code)}</code></pre>
+        </div>
+      `;
+    }
+
+    function callout(type, title, body) {
+      const styles = {
+        tip:  { border: '#8fc31f', bg: 'rgba(143,195,31,0.08)', icon: '💡' },
+        warn: { border: '#f59e0b', bg: 'rgba(245,158,11,0.09)', icon: '⚠️' },
+        info: { border: '#38bdf8', bg: 'rgba(56,189,248,0.09)', icon: 'ℹ️' },
+        ai:   { border: '#c084fc', bg: 'rgba(192,132,252,0.09)', icon: '🤖' }
+      };
+      const s = styles[type] || styles.info;
+      return `
+        <div class="my-4 rounded-xl p-4 border-l-4 text-sm leading-relaxed"
+             style="border-left-color: ${s.border}; background-color: ${s.bg};">
+          <div class="font-bold mb-1 flex items-center gap-1.5"><span>${s.icon}</span><span>${title}</span></div>
+          <div class="opacity-90">${body}</div>
+        </div>
+      `;
+    }
+
+    function aiPromptCard(promptText) {
+      const id = 'cb-' + (++codeBlockSeq);
+      CODE_STORE[id] = promptText;
+      return `
+        <div class="my-4 rounded-xl p-4 border" style="background-color: rgba(192,132,252,0.07); border-color: rgba(192,132,252,0.3);">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-bold text-purple-400">🤖 本周专属 AI 协作 Prompt（复制直接发给大模型）</span>
+            <button onclick="copyStoredCode('${id}')" class="px-2.5 py-1 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 text-purple-300 text-xs font-semibold transition">复制 Prompt</button>
+          </div>
+          <p class="text-xs leading-relaxed font-mono opacity-90 whitespace-pre-wrap">${escapeHTML(promptText)}</p>
+        </div>
+      `;
+    }
+
+    function stepCard(num, title, bodyHtml) {
+      return `
+        <div class="my-4 rounded-xl p-4 sm:p-5 border" style="background-color: var(--bg-card); border-color: var(--border-color);">
+          <div class="flex items-center gap-2.5 mb-3">
+            <span class="px-2 py-0.5 rounded-md bg-[#8fc31f] text-[#111214] font-mono font-extrabold text-xs">STEP ${num}</span>
+            <h3 class="font-bold text-base m-0">${title}</h3>
+          </div>
+          <div class="text-sm leading-relaxed space-y-2.5">${bodyHtml}</div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 4. COMPLETE 16-WEEK + 4-STAGE-PROJECTS + TOOLS PAGES DATA
+    // =========================================================================
+    const PAGES = {
+      overview: {
+        id: 'overview',
+        cat: '起点与规划',
+        title: '研一上具身智能路线总览',
+        badges: ['自动化→机械', 'Seeed reBot B601-DM', '无独显起步', '16周闭环'],
+        tasks: [
+          { id: 'ov-1', text: '收藏本网页或保存为本地固定路径 index.html，确保打卡与笔记持久化' },
+          { id: 'ov-2', text: '明确研一上节奏：工作日每天 1h 看课/读原理，周末 5–6h 进 Ubuntu 实操' },
+          { id: 'ov-3', text: '确认实验室 B601-DM 从臂、遥操作主臂与摄像头型号清单' }
+        ],
+        content: `
+          <div class="rounded-2xl p-5 sm:p-6 border mb-6" style="background: linear-gradient(135deg, rgba(143,195,31,0.14), rgba(14,165,233,0.06)); border-color: rgba(143,195,31,0.35);">
+            <div class="text-xs font-mono text-[#8fc31f] font-bold mb-1">EMBODIED AI · MASTER YEAR 1 ROADMAP</div>
+            <h2 id="sec-goal" class="text-xl sm:text-2xl font-extrabold mb-2">你的核心定位：软硬结合的机械臂运控 & 具身操作工程师</h2>
+            <p class="text-sm leading-relaxed opacity-90">
+              「自动化本科 + 机械硕士 + Seeed reBot B601-DM（达妙准直驱力控机械臂 + 遥操作主臂）」是极具竞争力的组合。研一上你暂时没有本地独立显卡，因此本攻略采用<strong>“本地纯 CPU 吃透 ROS2/运动学/MoveIt2/PyTorch + 云端免费 T4/低价 4090 跑通 LeRobot 闭环 + CAD 备齐相机支架”</strong>策略，确保研一下买到显卡工作站后第一周就能直接开机出真机成果。
+            </p>
+          </div>
+
+          <h2 id="sec-stages" class="text-lg font-bold mt-6 mb-3">四大阶段全景地图（16 周 + 4 套阶段实战）</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 my-4">
+            <div onclick="navigateTo('w1')" class="cursor-pointer rounded-xl p-4 border hover:border-[#8fc31f] transition" style="background-color: var(--bg-card); border-color: var(--border-color);">
+              <div class="text-xs font-mono text-[#8fc31f] font-bold">STAGE 1 · W1–W4</div>
+              <div class="font-bold mt-1">系统底座、ROS2 与刚体运动学</div>
+              <p class="text-xs mt-1.5" style="color: var(--text-muted);">装 Ubuntu 22.04 双系统、ROS2 Humble、TF2/URDF，RViz2 加载 B601-DM 并用 Pinocchio 验证正运动学。</p>
+            </div>
+            <div onclick="navigateTo('w5')" class="cursor-pointer rounded-xl p-4 border hover:border-[#8fc31f] transition" style="background-color: var(--bg-card); border-color: var(--border-color);">
+              <div class="text-xs font-mono text-sky-400 font-bold">STAGE 2 · W5–W8</div>
+              <div class="font-bold mt-1">逆运动学、MoveIt2 仿真与 PyTorch</div>
+              <p class="text-xs mt-1.5" style="color: var(--text-muted);">纯软件仿真自动抓取规划、手眼标定数学原理、PyTorch 张量与训练循环实战。</p>
+            </div>
+            <div onclick="navigateTo('w9')" class="cursor-pointer rounded-xl p-4 border hover:border-[#8fc31f] transition" style="background-color: var(--bg-card); border-color: var(--border-color);">
+              <div class="text-xs font-mono text-purple-400 font-bold">STAGE 3 · W9–W12</div>
+              <div class="font-bold mt-1">具身策略原理与 LeRobot 源码</div>
+              <p class="text-xs mt-1.5" style="color: var(--text-muted);">精读 ACT 与 Diffusion Policy，拆解 LeRobot 数据集格式与训练/推理调用链。</p>
+            </div>
+            <div onclick="navigateTo('w13')" class="cursor-pointer rounded-xl p-4 border hover:border-[#8fc31f] transition" style="background-color: var(--bg-card); border-color: var(--border-color);">
+              <div class="text-xs font-mono text-amber-400 font-bold">STAGE 4 · W13–W16</div>
+              <div class="font-bold mt-1">云端闭环、支架画图与硬件筹备</div>
+              <p class="text-xs mt-1.5" style="color: var(--text-muted);">Colab/AutoDL 跑通 PushT 训练评估、CAD 画相机 3D 打印支架、定稿研一下工作站配置。</p>
+            </div>
+          </div>
+
+          <h2 id="sec-rules" class="text-lg font-bold mt-6 mb-3">依赖 AI 写代码的 3 条执行底线</h2>
+          ${callout('ai', '把 AI 当副驾驶，你来做总工程师', '1. <b>只外包语法，不外包接口与物理单位</b>：每次核对张量 shape、弧度/角度、基座系/末端系。<br>2. <b>跑通代码必打 3 个断点</b>：数据读入处、核心数学/网络前向处、电机指令输出处。<br>3. <b>随手记分类笔记与排错手册</b>：本网页每页底部都有分类随手记，所有报错和调参心得都能在【笔记汇总中心】一键分类检索和导出。')}
+        `
+      },
+
+      // ================= STAGE 1 (W1-W4) =================
+      w1: {
+        id: 'w1', cat: '阶段一：底座与坐标', title: 'W1 · Ubuntu 22.04 双系统与 ROS2 Humble',
+        badges: ['系统底座', '纯CPU', '6–8h'],
+        tasks: [
+          { id: 'w1-1', text: '用 Rufus 制作 Ubuntu 22.04 启动盘并完成双系统安装（建议分配 ≥80GB 空间）' },
+          { id: 'w1-2', text: '完成换源、安装 VS Code / Git / Miniconda，并修复双系统时间差' },
+          { id: 'w1-3', text: '通过鱼香 ROS 一键脚本安装 ROS2 Humble 并跑通 turtlesim 小海龟控制' },
+          { id: 'w1-4', text: '在 GitHub/Gitee 建立自己的研一学习仓库，提交第一份排错记录' }
+        ],
+        content: `
+          <h2 id="w1-res" class="text-lg font-bold mb-2">本周直达学习资源</h2>
+          ${renderResCards(['r3', 'r4', 'r2', 'r1'])}
+
+          <h2 id="w1-steps" class="text-lg font-bold mt-6 mb-2">保姆级分步实操</h2>
+          ${stepCard(1, '安装原生 Ubuntu 22.04 双系统（切忌用虚拟机跑真机）', `
+            <p>1. 在 Windows 右键「此电脑 → 管理 → 磁盘管理」，从空间充足的分区压缩出 <strong>80–120GB 未分配空间</strong>（不要新建卷）。</p>
+            <p>2. 用 Rufus 将 Ubuntu 22.04.5 ISO 写入 U 盘（分区类型选 GPT）。重启按主板快捷键（常见 F12/F2/Del）进 BIOS，关闭 Secure Boot，从 U 盘启动。</p>
+            <p>3. 安装类型选「与 Windows 共存」或手动分区（根目录 <code>/</code> 给剩余全部空间，EFI 沿用原系统 EFI 分区）。</p>
+          `)}
+          ${stepCard(2, '配齐开发工具与一键安装 ROS2 Humble', `
+            <p>进入 Ubuntu 终端（快捷键 <code>Ctrl + Alt + T</code>），依次执行以下命令完成时间同步、Git 配置与鱼香 ROS 一键安装：</p>
+            ${codeBlock('bash', `# 1. 修复 Windows/Ubuntu 双系统 8 小时时间差
+sudo timedatectl set-local-rtc 1 --adjust-system-clock
+
+# 2. 安装基础编译工具与 Git
+sudo apt update && sudo apt install -y git curl vim build-essential python3-pip
+
+# 3. 鱼香 ROS 一键安装（按提示选 1 一键安装 ROS -> 选 humble 桌面版 -> 换源）
+wget http://fishros.com/install -O fishros && . fishros
+
+# 4. 验证 ROS2 环境（新开两个终端分别运行）
+# 终端 A：启动小海龟仿真窗口
+ros2 run turtlesim turtlesim_node
+# 终端 B：启动键盘方向键控制
+ros2 run turtlesim turtle_teleop_key`)}
+            <p class="text-xs text-[#8fc31f]">✅ 验收预期：终端 B 按方向键时，终端 A 窗口内的小海龟能够平滑移动并画出轨迹线。</p>
+          `)}
+          ${callout('warn', '避坑：Conda 与 ROS2 Python 冲突', '安装 Miniconda 后务必执行 <code>conda config --set auto_activate_base false</code>，防止每次打开终端自动激活 Conda 导致 ROS2 编译和运行报错！')}
+          ${aiPromptCard('我正在 Ubuntu 22.04 上配置 ROS2 Humble 与 Miniconda 开发环境，准备用于 Seeed reBot B601-DM 机械臂开发。请帮我检查我的 ~/.bashrc 配置思路，告诉我如何在不污染系统 Python 3.10 的前提下，分别建立 ROS2 环境和 PyTorch/LeRobot 虚拟环境。')}
+        `
+      },
+
+      w2: {
+        id: 'w2', cat: '阶段一：底座与坐标', title: 'W2 · ROS2 通信机制与刚体运动学',
+        badges: ['ROS2通信', '旋转矩阵', '齐次变换'],
+        tasks: [
+          { id: 'w2-1', text: '看完鱼香 ROS2 第 2–3 章：理解 Node、Topic、Service、Action 的适用场景' },
+          { id: 'w2-2', text: '精读《Modern Robotics》第 2–3 章：掌握旋转矩阵 R、齐次变换矩阵 T 与旋量概念' },
+          { id: 'w2-3', text: '创建个人 ROS2 功能包，写出并运行 Python 关节角度发布者/订阅者节点' }
+        ],
+        content: `
+          <h2 id="w2-res" class="text-lg font-bold mb-2">本周直达学习资源</h2>
+          ${renderResCards(['r1', 'r5', 'r6', 'r7'])}
+
+          <h2 id="w2-steps" class="text-lg font-bold mt-6 mb-2">保姆级分步实操</h2>
+          ${stepCard(1, '建立工作空间并编写首个机械臂模拟话题节点', `
+            <p>不要只看视频，亲手建一个 <code>rebot_learn_ws</code> 工作空间，模拟以 10Hz 频率发布 6 轴关节角：</p>
+            ${codeBlock('bash', `mkdir -p ~/rebot_learn_ws/src && cd ~/rebot_learn_ws/src
+ros2 pkg create --build-type ament_python arm_demo --dependencies rclpy sensor_msgs
+cd ~/rebot_learn_ws && colcon build
+source install/setup.bash`)}
+            <p>在 <code>arm_demo/arm_demo/joint_pub.py</code> 中实现发布 <code>sensor_msgs/JointState</code>，然后用命令行实时观测：</p>
+            ${codeBlock('bash', `# 查看活跃话题列表与实时频率
+ros2 topic list
+ros2 topic hz /joint_states
+ros2 topic echo /joint_states`)}
+          `)}
+          ${stepCard(2, '用 Python 验证刚体齐次变换矩阵 T（对应教材第 3 章）', `
+            <p>把自动化里学过的线性代数和空间几何连起来：亲手验证「先绕 Z 轴转 90° 再沿 X 平移」与「先平移再旋转」结果的差异：</p>
+            ${codeBlock('python', `import numpy as np
+
+def rot_z(theta):
+    c, s = np.cos(theta), np.sin(theta)
+    return np.array([[c, -s, 0, 0],
+                     [s,  c, 0, 0],
+                     [0,  0, 1, 0],
+                     [0,  0, 0, 1]])
+
+def trans_x(d):
+    T = np.eye(4)
+    T[0, 3] = d
+    return T
+
+# 比较两种变换顺序（单位：弧度与米）
+T_rot_then_trans = rot_z(np.pi / 2) @ trans_x(0.3)
+T_trans_then_rot = trans_x(0.3) @ rot_z(np.pi / 2)
+print("绕自身系先转后移:\\n", np.round(T_rot_then_trans, 3))
+print("绕固定系先移后转:\\n", np.round(T_trans_then_rot, 3))`)}
+          `)}
+          ${callout('tip', '数学直觉心法', '记住一句话：<b>左乘是相对于固定世界坐标系变换，右乘是相对于物体自身当前坐标系变换</b>。后续手眼标定和机械臂末端偏移全靠这条铁律。')}
+          ${aiPromptCard('我本科是自动化，正在读《Modern Robotics》第 3 章。请用通俗的几何直觉对比解释：1) 旋转矩阵 R、欧拉角、四元数在 ROS2 中各自的使用场景；2) 为什么现代机器人学更推荐旋量(Twist)和指数积(PoE)而不是传统 DH 参数？')}
+        `
+      },
+
+      w3: {
+        id: 'w3', cat: '阶段一：底座与坐标', title: 'W3 · TF2 坐标树、URDF 与 B601-DM 可视化',
+        badges: ['TF2', 'URDF', 'RViz2'],
+        tasks: [
+          { id: 'w3-1', text: '学习 ROS2 TF2 坐标树原理，掌握 tf2_echo 与 view_frames 调试命令' },
+          { id: 'w3-2', text: '精读《Modern Robotics》第 4 章（正运动学与指数积公式）' },
+          { id: 'w3-3', text: '拉取 Seeed B601-DM 官方 ROS2 描述包，在 RViz2 中加载并拖动 6+1 关节' }
+        ],
+        content: `
+          <h2 id="w3-res" class="text-lg font-bold mb-2">本周直达学习资源</h2>
+          ${renderResCards(['r9', 'r8', 'r12', 'r5'])}
+
+          <h2 id="w3-steps" class="text-lg font-bold mt-6 mb-2">保姆级分步实操</h2>
+          ${stepCard(1, '拉取 B601-DM ROS2 功能包并启动纯软件 RViz2 可视化', `
+            <p>研一上不接真机时，直接把 Seeed 官方 B601-DM 描述包拉到本地编译，使用 <code>joint_state_publisher_gui</code> 驱动虚拟机械臂：</p>
+            ${codeBlock('bash', `# 安装关节滑块可视化依赖
+sudo apt install -y ros-humble-joint-state-publisher-gui ros-humble-robot-state-publisher ros-humble-xacro
+
+# 按照 Seeed B601-DM ROS2 Wiki 克隆官方仓库并编译
+mkdir -p ~/rebot_ws/src && cd ~/rebot_ws/src
+# (具体仓库地址以 Seeed Wiki 最新链接为准，克隆后回到工作空间编译)
+cd ~/rebot_ws && rosdep install --from-paths src --ignore-src -r -y
+colcon build --symlink-install
+source install/setup.bash
+
+# 启动 RViz2 可视化与滑块控制（具体 launch 名参照仓库说明）
+ros2 launch rebot_arm_description display.launch.py`)}
+            <p class="text-xs text-[#8fc31f]">✅ 验收预期：RViz2 中完整渲染出 B601-DM 6+1 自由度模型，拖动 GUI 滑块各关节无穿模、方向正确。</p>
+          `)}
+          ${stepCard(2, '导出 TF2 坐标树并实时读取末端位姿', `
+            <p>保持 RViz2 运行，新开终端运行以下两个具身调试最高频命令：</p>
+            ${codeBlock('bash', `# 1. 生成整机坐标树 PDF 图（查看 base_link 到各连杆的父子关系）
+ros2 run tf2_tools view_frames
+
+# 2. 实时打印基座坐标系到末端执行器的位置(x,y,z)与四元数(qx,qy,qz,qw)
+ros2 run tf2_ros tf2_echo base_link link6`)}
+          `)}
+          ${aiPromptCard('我刚刚打开了 B601-DM 的 URDF/Xacro 文件。请帮我解释 URDF 中 <link> 里的 inertial/visual/collision 三个标签各自的作用，以及 <joint> 中 origin 的 xyz/rpy、axis 和 limit 参数如何决定机械臂的运动方向？')}
+        `
+      },
+
+      w4: {
+        id: 'w4', cat: '阶段一：底座与坐标', title: 'W4 · Pinocchio 正运动学交叉验证与复盘',
+        badges: ['Pinocchio', 'FK验证', '阶段收官'],
+        tasks: [
+          { id: 'w4-1', text: '在纯 CPU 环境下安装 Pinocchio 动力学库并成功加载 B601-DM 的 URDF' },
+          { id: 'w4-2', text: '编写 Python 脚本输入 3 组随机关节角，对比 Pinocchio 与 RViz2 TF2 的末端位姿' },
+          { id: 'w4-3', text: '整理阶段一排错记录，并完成【★ 阶段一实战作业】' }
+        ],
+        content: `
+          <h2 id="w4-res" class="text-lg font-bold mb-2">本周直达学习资源</h2>
+          ${renderResCards(['r11', 'r10', 'r9'])}
+
+          <h2 id="w4-steps" class="text-lg font-bold mt-6 mb-2">保姆级分步实操</h2>
+          ${stepCard(1, '安装 Pinocchio 并计算 B601-DM 正运动学', `
+            <p>Pinocchio 是 C++ 底层、Python 接口的工业级机器人动力学库，纯 CPU 运行一次正运动学仅需微秒级：</p>
+            ${codeBlock('bash', `# 推荐在独立的 conda 环境或 pip 中安装
+pip install pin numpy`)}
+            ${codeBlock('python', `import numpy as np
+import pinocchio as pin
+
+# 替换为你本地 B601-DM 的 URDF 路径
+urdf_path = "/home/your_user/rebot_ws/src/rebot_arm_description/urdf/b601_dm.urdf"
+model = pin.buildModelFromUrdf(urdf_path)
+data = model.createData()
+
+# 设置一组测试关节角（弧度制，长度等于 model.nq）
+q = np.zeros(model.nq)
+q[0], q[1], q[2] = 0.5, -0.4, 0.8
+
+# 执行正运动学并更新所有 Frame 位姿
+pin.forwardKinematics(model, data, q)
+pin.updateFramePlacements(model, data)
+
+# 打印所有连杆名称，并读取末端位姿
+ee_id = model.getFrameId("link6")  # 按实际 URDF 末端名修改
+pose = data.oMf[ee_id]
+print("末端位置 (m):", np.round(pose.translation, 4))
+print("末端旋转矩阵:\\n", np.round(pose.rotation, 4))`)}
+            <p class="text-xs text-[#8fc31f]">✅ 验收预期：把相同的 <code>q</code> 输入 RViz2 滑块，Pinocchio 算出的 <code>translation</code> 与 <code>tf2_echo</code> 数值误差 &lt; 0.001 m。</p>
+          `)}
+          ${aiPromptCard('请帮我写一段 Python 辅助函数，把 Pinocchio 输出的 3x3 旋转矩阵转换为 ROS2 tf2_echo 默认打印的四元数 [qx, qy, qz, qw] 格式，方便我直接肉眼比对两者的正运动学结果是否一致。')}
+        `
+      },
+
+      p1: {
+        id: 'p1', cat: '阶段一：底座与坐标', title: '★ 阶段一实战：B601-DM 虚拟工作站与 FK 校验',
+        isProject: true,
+        badges: ['阶段实战1', '架构图', '三级作业'],
+        tasks: [
+          { id: 'p1-1', text: '【基础作业】一键 launch 启动 RViz2 + B601-DM + 虚拟桌面碰撞盒' },
+          { id: 'p1-2', text: '【进阶作业】写出自动化校验脚本，随机采样 10 组关节角验证 Pinocchio 与 TF2 误差 < 1mm' },
+          { id: 'p1-3', text: '【科研拓展】用 Python 批量采样 5000 组关节角，绘制 B601-DM 三维可达工作空间点云图' }
+        ],
+        content: `
+          <h2 id="p1-arch" class="text-lg font-bold mb-2">实战系统数据流架构图</h2>
+          <div class="my-4 p-4 rounded-xl border overflow-x-auto" style="background-color: var(--bg-card); border-color: var(--border-color);">
+            <svg viewBox="0 0 760 150" class="w-full min-w-[540px] h-auto">
+              <defs><marker id="arr1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#8fc31f"/></marker></defs>
+              <rect x="15" y="40" width="150" height="65" rx="10" fill="rgba(143,195,31,0.12)" stroke="#8fc31f" stroke-width="1.5"/>
+              <text x="90" y="68" text-anchor="middle" fill="#8fc31f" font-size="13" font-weight="bold">Joint Command</text>
+              <text x="90" y="88" text-anchor="middle" fill="#94a3b8" font-size="11">/joint_states (弧度)</text>
+
+              <line x1="165" y1="72" x2="215" y2="72" stroke="#8fc31f" stroke-width="2" marker-end="url(#arr1)"/>
+
+              <rect x="220" y="20" width="165" height="48" rx="10" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="1.5"/>
+              <text x="302" y="49" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="bold">ROS2 robot_state_pub</text>
+
+              <rect x="220" y="82" width="165" height="48" rx="10" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="1.5"/>
+              <text x="302" y="111" text-anchor="middle" fill="#f59e0b" font-size="12" font-weight="bold">Pinocchio FK 求解器</text>
+
+              <line x1="385" y1="44" x2="445" y2="62" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arr1)"/>
+              <line x1="385" y1="106" x2="445" y2="88" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#arr1)"/>
+
+              <rect x="450" y="38" width="150" height="70" rx="10" fill="rgba(192,132,252,0.12)" stroke="#c084fc" stroke-width="1.5"/>
+              <text x="525" y="68" text-anchor="middle" fill="#c084fc" font-size="12" font-weight="bold">误差交叉校验节点</text>
+              <text x="525" y="88" text-anchor="middle" fill="#94a3b8" font-size="11">||P_tf - P_pin|| &lt; 1mm</text>
+
+              <line x1="600" y1="73" x2="640" y2="73" stroke="#8fc31f" stroke-width="2" marker-end="url(#arr1)"/>
+              <rect x="645" y="45" width="100" height="55" rx="10" fill="rgba(143,195,31,0.18)" stroke="#8fc31f" stroke-width="1.5"/>
+              <text x="695" y="77" text-anchor="middle" fill="#8fc31f" font-size="12" font-weight="bold">RViz2 / 点云</text>
+            </svg>
+          </div>
+
+          <h2 id="p1-hw" class="text-lg font-bold mt-6 mb-2">分层作业要求与验收标准</h2>
+          <div class="space-y-3">
+            <div class="p-4 rounded-xl border" style="background-color: var(--bg-card); border-color: var(--border-color);">
+              <span class="px-2 py-0.5 rounded bg-[#8fc31f]/20 text-[#8fc31f] text-xs font-bold">基础必做</span>
+              <p class="text-sm mt-2">编写一个 <code>b601_studio.launch.py</code>，启动后同时加载 B601-DM 模型并在 RViz2 中以 Marker 形式画出一块 <code>1.2m × 0.7m</code> 的虚拟实验桌面。</p>
+            </div>
+            <div class="p-4 rounded-xl border" style="background-color: var(--bg-card); border-color: var(--border-color);">
+              <span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-400 text-xs font-bold">进阶提升</span>
+              <p class="text-sm mt-2">写一个自动化测试脚本，订阅 <code>/joint_states</code> 并查询 <code>tf2</code> 变换，实时与 Pinocchio 计算出的末端位置做差，终端打印最大欧氏误差，确保连续 10 组随机姿态误差均小于 <code>1e-3 m</code>。</p>
+            </div>
+            <div class="p-4 rounded-xl border" style="background-color: var(--bg-card); border-color: var(--border-color);">
+              <span class="px-2 py-0.5 rounded bg-purple-500/20 text-purple-400 text-xs font-bold">科研拓展</span>
+              <p class="text-sm mt-2">按 URDF 关节限位均匀采样 5000 组关节角，用 Pinocchio 计算所有末端点并用 Matplotlib 画出 3D 工作空间包络图，标出研一下桌面抓取的最佳摆放区域。</p>
+            </div>
+          </div>
+
+          <details class="mt-4 rounded-xl border p-4" style="background-color: var(--bg-card); border-color: var(--border-color);">
+            <summary class="text-xs font-bold text-[#8fc31f]">💡 点击展开：工作空间采样核心代码骨架</summary>
+            ${codeBlock('python', `import numpy as np, pinocchio as pin, matplotlib.pyplot as plt
+model = pin.buildModelFromUrdf("b601_dm.urdf")
+data = model.createData()
+ee_id = model.getFrameId("link6")
+pts = []
+for _ in range(5000):
+    q = pin.randomConfiguration(model)
+    pin.forwardKinematics(model, data, q)
+    pin.updateFramePlacements(model, data)
+    pts.append(data.oMf[ee_id].translation.copy())
+pts = np.array(pts)
+fig = plt.figure(); ax = fig.add_subplot(111, projection='3d')
+ax.scatter(pts[::2,0], pts[::2,1], pts[::2,2], s=1, c=pts[::2,2], cmap='viridis')
+plt.show()`)}
+          </details>
+        `
+      },
+
+      // ================= STAGE 2 (W5-W8) =================
+      w5: {
+        id: 'w5', cat: '阶段二：规划与PyTorch', title: 'W5 · 雅可比、数值逆运动学与 PyTorch 张量',
+        badges: ['逆运动学', 'PyTorch入门', '维度追踪'],
+        tasks: [
+          { id: 'w5-1', text: '精读《Modern Robotics》第 5–6 章：理解雅可比矩阵、奇异构型与阻尼最小二乘 IK' },
+          { id: 'w5-2', text: '刷小土堆 PyTorch 前半部分：掌握 Tensor 创建、索引、reshape/permute 与广播机制' },
+          { id: 'w5-3', text: '用 Pinocchio 实现阻尼最小二乘（DLS）数值逆运动学并测试 3 个目标位姿' }
+        ],
+        content: `
+          <h2 id="w5-res" class="text-lg font-bold mb-2">本周直达学习资源</h2>
+          ${renderResCards(['r5', 'r7', 'r13', 'r11'])}
+
+          <h2 id="w5-steps" class="text-lg font-bold mt-6 mb-2">保姆级分步实操</h2>
+          ${stepCard(1, '用 Pinocchio 实现 20 行阻尼最小二乘（DLS）逆运动学', `
+            <p>自动化与控制背景看迭代逆解非常亲切——本质上就是带阻尼项的反馈闭环控制：</p>
+            ${codeBlock('python', `import numpy as np, pinocchio as pin
+
+model = pin.buildModelFromUrdf("b601_dm.urdf")
+data = model.createData()
+ee_id = model.getFrameId("link6")
+
+# 目标位姿：位置 [0.25, 0.1, 0.25]，姿态为单位阵
+oMdes = pin.SE3(np.eye(3), np.array([0.25, 0.10, 0.25]))
+q = pin.neutral(model)
+damp = 1e-4
+
+for i in range(200):
+    pin.forwardKinematics(model, data, q)
+    pin.updateFramePlacements(model, data)
+    iMd = data.oMf[ee_id].actInv(oMdes)
+    err = pin.log(iMd).vector  # 6D 位姿误差（李代数）
+    if np.linalg.norm(err) < 1e-4:
+        print(f"收敛于第 {i} 步! q =", np.round(q, 3))
+        break
+    J = pin.computeFrameJacobian(model, data, q, ee_id)
+    v = J.T @ np.linalg.solve(J @ J.T + damp * np.eye(6), err)
+    q = pin.integrate(model, q, v * 0.5)`)}
+          `)}
+          ${stepCard(2, '攻克具身代码里最常踩坑的 PyTorch 维度变换', `
+            <p>LeRobot 处理摄像头图像时，OpenCV 读入的是 <code>(H, W, C)</code>，而 PyTorch 卷积网络要求 <code>(B, C, H, W)</code>。务必亲手敲一遍：</p>
+            ${codeBlock('python', `import torch
+# 模拟 8 帧 480x640 RGB 图像: (B, H, W, C)
+imgs = torch.randint(0, 256, (8, 480, 640, 3), dtype=torch.uint8)
+# 转为 float 归一化并调整通道顺序 -> (B, C, H, W)
+imgs_chw = imgs.permute(0, 3, 1, 2).float() / 255.0
+print("转换后 shape:", imgs_chw.shape)  # torch.Size([8, 3, 480, 640])`)}
+          `)}
+          ${aiPromptCard('请结合机器人学中的雅可比矩阵 J，给我解释为什么在奇异点附近直接求 J 的逆会导致关节速度爆炸，以及阻尼最小二乘 (DLS) 是如何解决这个问题的？另外给我出 3 道 PyTorch permute/view/unsqueeze 的维度变换练习题。')}
+        `
+      },
+
+      w6: {
+        id: 'w6', cat: '阶段二：规划与PyTorch', title: 'W6 · 轨迹插值与 MoveIt 2 纯仿真规划',
+        badges: ['MoveIt 2', '轨迹规划', '避障'],
+        tasks: [
+          { id: 'w6-1', text: '阅读《Modern Robotics》第 9 章：掌握梯形速度曲线与五次多项式插值' },
+          { id: 'w6-2', text: '安装 MoveIt 2 Humble 并跑通 B601-DM（或 Panda 示例）RViz2 交互式规划' },
+          { id: 'w6-3', text: '在 MoveIt 2 场景中加入障碍物立方体，验证自动绕障规划效果' }
+        ],
+        content: `
+          <h2 id="w6-res" class="text-lg font-bold mb-2">本周直达学习资源</h2>
+          ${renderResCards(['r15', 'r9', 'r5'])}
+
+          <h2 id="w6-steps" class="text-lg font-bold mt-6 mb-2">保姆级分步实操</h2>
+          ${stepCard(1, '安装 MoveIt 2 Humble 完整二进制包', `
+            ${codeBlock('bash', `sudo apt update
+sudo apt install -y ros-humble-moveit ros-humble-moveit-setup-assistant ros-humble-moveit-resources-panda-moveit-config
+
+# 先跑官方 Panda Demo 确认 MoveIt 2 环境完全健康
+ros2 launch moveit_resources_panda_moveit_config demo.launch.py`)}
+            <p class="text-xs text-[#8fc31f]">✅ 验收预期：拖动末端蓝色交互球后点击左侧 <code>Plan & Execute</code>，机械臂平滑运动到目标位置。</p>
+          `)}
+          ${stepCard(2, '为 B601-DM 生成或启动 MoveIt 2 配置', `
+            <p>如果官方包已自带 <code>b601_moveit_config</code> 可直接启动；若无，可使用 <code>ros2 launch moveit_setup_assistant setup_assistant.launch.py</code> 导入 B601-DM URDF，按向导配置自碰撞矩阵、规划组 <code>arm</code>（link1–link6）与末端夹爪组 <code>gripper</code>，5 分钟即可生成专属配置包。</p>
+          `)}
+          ${aiPromptCard('我正在使用 MoveIt 2 Setup Assistant 为 Seeed B601-DM 6+1 自由度机械臂生成 MoveIt 配置包。请给我列出配置 Planning Groups、End Effectors 和 Virtual Joints 时的关键参数检查清单，避免后续规划失败。')}
+        `
+      },
+
+      w7: {
+        id: 'w7', cat: '阶段二：规划与PyTorch', title: 'W7 · PyTorch 训练循环与相机手眼标定原理',
+        badges: ['DataLoader', '训练闭环', '手眼标定'],
+        tasks: [
+          { id: 'w7-1', text: '看完小土堆 PyTorch 后半部分：熟练掌握 Dataset、DataLoader 与标准训练循环' },
+          { id: 'w7-2', text: '纯 CPU 写一个“关节状态 + 简化特征 → 目标动作”微型 MLP 训练与推理脚本' },
+          { id: 'w7-3', text: '搞懂相机内参、外参与眼在手上(Eye-in-Hand)/眼在手外(Eye-to-Hand)坐标变换链' }
+        ],
+        content: `
+          <h2 id="w7-res" class="text-lg font-bold mb-2">本周直达学习资源</h2>
+          ${renderResCards(['r13', 'r14', 'r16', 'r17'])}
+
+          <h2 id="w7-steps" class="text-lg font-bold mt-6 mb-2">保姆级分步实操</h2>
+          ${stepCard(1, '纯 CPU 跑通具身策略风格的标准 PyTorch 训练循环', `
+            <p>具身模仿学习最简本质就是监督回归：输入当前观测 <code>obs</code>，预测目标动作 <code>action</code>。亲手跑通以下 30 行骨架：</p>
+            ${codeBlock('python', `import torch
+import torch.nn as nn
+from torch.utils.data import TensorDataset, DataLoader
+
+# 1. 构造模拟轨迹数据：观测 7 维关节角 -> 预测下一帧 7 维目标角
+X = torch.randn(512, 7)
+Y = torch.sin(X) * 0.5
+
+loader = DataLoader(TensorDataset(X, Y), batch_size=32, shuffle=True)
+model = nn.Sequential(nn.Linear(7, 64), nn.ReLU(), nn.Linear(64, 7))
+opt = torch.optim.AdamW(model.parameters(), lr=1e-3)
+loss_fn = nn.MSELoss()
+
+# 2. 标准五步训练循环
+for epoch in range(20):
+    total_loss = 0.0
+    for obs, act in loader:
+        pred = model(obs)           # 前向传播
+        loss = loss_fn(pred, act)   # 计算误差
+        opt.zero_grad()             # 梯度清零
+        loss.backward()             # 反向传播
+        opt.step()                  # 参数更新
+        total_loss += loss.item()
+    if (epoch + 1) % 5 == 0:
+        print(f"Epoch {epoch+1:02d} | Loss: {total_loss/len(loader):.4f}")
+
+torch.save(model.state_dict(), "mini_policy.pt")`)}
+          `)}
+          ${stepCard(2, '画清手眼标定坐标链（研一下接摄像头必用）', `
+            <p><strong>眼在手外（桌面全局相机）：</strong> 物体在机械臂基座下的位姿 <code>T_base_obj = T_base_cam @ T_cam_obj</code>。</p>
+            <p><strong>眼在手上（腕部随动相机）：</strong> 物体在基座下的位姿 <code>T_base_obj = T_base_ee @ T_ee_cam @ T_cam_obj</code>。标定求解的核心未知量分别是 <code>T_base_cam</code> 与 <code>T_ee_cam</code>。</p>
+          `)}
+          ${aiPromptCard('我研一下准备给 B601-DM 装一个桌面全局相机和一个手腕相机。请对比“传统视觉检测+手眼标定+MoveIt抓取”与“LeRobot 端到端模仿学习(ACT)”两种方案，哪种必须做精确手眼标定，哪种可以免标定？为什么？')}
+        `
+      },
+
+      w8: {
+        id: 'w8', cat: '阶段二：规划与PyTorch', title: 'W8 · 虚拟抓取状态机实战与阶段复盘',
+        badges: ['抓取状态机', 'MoveIt接口', '阶段收官'],
+        tasks: [
+          { id: 'w8-1', text: '用 Python 控制脚本驱动虚拟机械臂依次经过“预抓取→抓取→抬起→放置”4个位姿' },
+          { id: 'w8-2', text: '了解 MuJoCo 纯 CPU 安装与加载 XML/URDF 的基本流程' },
+          { id: 'w8-3', text: '完成【★ 阶段二实战作业】并进行期中知识体系复盘' }
+        ],
+        content: `
+          <h2 id="w8-res" class="text-lg font-bold mb-2">本周直达学习资源</h2>
+          ${renderResCards(['r15', 'r18', 'r9'])}
+
+          <h2 id="w8-steps" class="text-lg font-bold mt-6 mb-2">保姆级分步实操</h2>
+          ${stepCard(1, '设计工业级 Pick-and-Place 四段式抓取状态机', `
+            <p>真实抓取绝不是直接让夹爪冲向物体，必须包含安全过渡点以防撞翻目标：</p>
+            ${codeBlock('python', `# 状态机位姿序列伪代码（单位：米，基座坐标系）
+waypoints = [
+    ("HOME",      [0.18,  0.00, 0.28], "OPEN"),
+    ("PRE_GRASP", [0.26,  0.08, 0.16], "OPEN"),   # 物体正上方 8cm
+    ("GRASP",     [0.26,  0.08, 0.08], "CLOSE"),  # 垂直下降并闭合夹爪
+    ("LIFT",      [0.26,  0.08, 0.20], "CLOSE"),  # 垂直抬升防刮擦
+    ("PRE_PLACE", [0.22, -0.12, 0.18], "CLOSE"),  # 移动至目标盒上方
+    ("PLACE",     [0.22, -0.12, 0.10], "OPEN"),   # 松开夹爪
+    ("RETREAT",   [0.18,  0.00, 0.28], "OPEN")
+]`)}
+          `)}
+          ${callout('tip', '为什么研一上要写传统抓取状态机？', '以后做具身大模型/模仿学习发论文时，传统「检测+标定+MoveIt」是最标准的 Baseline；同时这套 ROS2 动作状态机在找“机器人系统与部署工程师”岗位时极其加分。')}
+          ${aiPromptCard('请帮我把上述 7 步 Pick-and-Place 状态机改写为可接入 ROS2 MoveIt 2 (或 pymoveit2) 的 Python 节点框架，要求每一步执行失败时能打印具体失败阶段并安全退回 HOME 位姿。')}
+        `
+      },
+
+      p2: {
+        id: 'p2', cat: '阶段二：规划与PyTorch', title: '★ 阶段二实战：纯软件仿真自动抓取与手眼链路',
+        isProject: true,
+        badges: ['阶段实战2', 'MoveIt2', 'PyTorch回归'],
+        tasks: [
+          { id: 'p2-1', text: '【基础作业】在 MoveIt 2 中实现至少 3 个桌面目标点的连续 Pick-and-Place 仿真动画' },
+          { id: 'p2-2', text: '【进阶作业】模拟相机输出物体像素坐标与深度，经手眼变换矩阵转为基座坐标并触发规划' },
+          { id: 'p2-3', text: '【科研拓展】收集仿真中 200 条无碰撞轨迹点，用 PyTorch 训练轻量 MLP 拟合逆运动学初值' }
+        ],
+        content: `
+          <h2 id="p2-arch" class="text-lg font-bold mb-2">视觉-坐标变换-规划闭环架构</h2>
+          <div class="my-4 p-4 rounded-xl border overflow-x-auto" style="background-color: var(--bg-card); border-color: var(--border-color);">
+            <svg viewBox="0 0 760 120" class="w-full min-w-[540px] h-auto">
+              <defs><marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/></marker></defs>
+              <rect x="10" y="30" width="145" height="60" rx="10" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="1.5"/>
+              <text x="82" y="57" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="bold">虚拟相机感知</text>
+              <text x="82" y="75" text-anchor="middle" fill="#94a3b8" font-size="10">像素 (u,v) + 深度 z</text>
+              <line x1="155" y1="60" x2="195" y2="60" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr2)"/>
+
+              <rect x="200" y="30" width="165" height="60" rx="10" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="1.5"/>
+              <text x="282" y="57" text-anchor="middle" fill="#f59e0b" font-size="12" font-weight="bold">手眼矩阵坐标变换</text>
+              <text x="282" y="75" text-anchor="middle" fill="#94a3b8" font-size="10">T_base_cam @ P_cam</text>
+              <line x1="365" y1="60" x2="405" y2="60" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr2)"/>
+
+              <rect x="410" y="30" width="160" height="60" rx="10" fill="rgba(143,195,31,0.12)" stroke="#8fc31f" stroke-width="1.5"/>
+              <text x="490" y="57" text-anchor="middle" fill="#8fc31f" font-size="12" font-weight="bold">MoveIt 2 状态机</text>
+              <text x="490" y="75" text-anchor="middle" fill="#94a3b8" font-size="10">OMPL 避障轨迹规划</text>
+              <line x1="570" y1="60" x2="610" y2="60" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr2)"/>
+
+              <rect x="615" y="30" width="135" height="60" rx="10" fill="rgba(192,132,252,0.12)" stroke="#c084fc" stroke-width="1.5"/>
+              <text x="682" y="57" text-anchor="middle" fill="#c084fc" font-size="12" font-weight="bold">RViz2 / MuJoCo</text>
+              <text x="682" y="75" text-anchor="middle" fill="#94a3b8" font-size="10">执行轨迹 & 校验碰撞</text>
+            </svg>
+          </div>
+
+          <h2 id="p2-hw" class="text-lg font-bold mt-6 mb-2">分层作业与验收</h2>
+          <div class="space-y-3 text-sm">
+            <div class="p-4 rounded-xl border" style="background-color: var(--bg-card); border-color: var(--border-color);">
+              <span class="px-2 py-0.5 rounded bg-[#8fc31f]/20 text-[#8fc31f] text-xs font-bold">基础必做</span>
+              <p class="mt-2">用脚本驱动 MoveIt 2 依次搬运桌面 3 个虚拟方块至同一收纳盒，录屏 15 秒保存至学习文件夹。</p>
+            </div>
+            <div class="p-4 rounded-xl border" style="background-color: var(--bg-card); border-color: var(--border-color);">
+              <span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-400 text-xs font-bold">进阶提升</span>
+              <p class="mt-2">写一个像素反投影函数 <code>pixel_to_base(u, v, depth, K, T_base_cam)</code>，验证输入相机坐标能准确映射到机械臂桌面目标位姿。</p>
+            </div>
+            <div class="p-4 rounded-xl border" style="background-color: var(--bg-card); border-color: var(--border-color);">
+              <span class="px-2 py-0.5 rounded bg-purple-500/20 text-purple-400 text-xs font-bold">科研拓展</span>
+              <p class="mt-2">用 PyTorch 训练一个输入 6D 末端位姿、输出 6 维关节角初值的神经网络，对比“零初值”与“网络预测初值”在 Pinocchio DLS 逆解中的平均迭代步数。</p>
+            </div>
+          </div>
+        `
+      },
+
+      // ================= STAGE 3 (W9-W12) =================
+      w9: {
+        id: 'w9', cat: '阶段三：具身策略与源码', title: 'W9 · 视觉编码器、Transformer 与具身课程入门',
+        badges: ['ResNet/ViT', 'Transformer', 'HF课程'],
+        tasks: [
+          { id: 'w9-1', text: '看 3Blue1Brown 视频直观理解 Self-Attention / Cross-Attention 机制' },
+          { id: 'w9-2', text: '通读 Hugging Face《Robotics Course》前两章并完成配套测验' },
+          { id: 'w9-3', text: '画出“多视角图像 + 关节状态 → 视觉编码 → 策略网络 → 动作序列”维度流图' }
+        ],
+        content: `
+          <h2 id="w9-res" class="text-lg font-bold mb-2">本周直达学习资源</h2>
+          ${renderResCards(['r21', 'r20', 'r19', 'r14'])}
+
+          <h2 id="w9-steps" class="text-lg font-bold mt-6 mb-2">保姆级分步实操</h2>
+          ${stepCard(1, '看清具身策略的“多模态输入拼接”逻辑', `
+            <p>对于 B601-DM（桌面全局相机 + 腕部相机 + 7 维关节状态），每一步进入策略网络的数据长这样：</p>
+            ${codeBlock('text', `输入 1：顶视相机图像   [Batch, 3, 480, 640]  ──ResNet18──▶  [Batch, 300, 512] 视觉Token
+输入 2：腕部相机图像   [Batch, 3, 480, 640]  ──ResNet18──▶  [Batch, 300, 512] 视觉Token
+输入 3：当前关节位置   [Batch, 7]            ──Linear────▶  [Batch, 1,   512] 本体Token
+                                                                  │
+                                          拼接进 Transformer Encoder/Decoder
+                                                                  ▼
+输出  ：未来 K 步动作  [Batch, Chunk_Size=50, Action_Dim=7] (约未来 1.6 秒轨迹)`)}
+          `)}
+          ${aiPromptCard('我正在从传统机器人控制转向具身模仿学习。请结合上面这段多模态输入维度流图，帮我解释：为什么 ACT 使用 ResNet18 提取视觉特征后再送进 Transformer，而不是直接把像素展平送进去？')}
+        `
+      },
+
+      w10: {
+        id: 'w10', cat: '阶段三：具身策略与源码', title: 'W10 · 精读 ACT 论文与动作分块原理',
+        badges: ['ACT', 'CVAE', 'RSS 2023'],
+        tasks: [
+          { id: 'w10-1', text: '读完 Hugging Face《Robot Learning: A Tutorial》模仿学习与 ACT 章节' },
+          { id: 'w10-2', text: '精读 ACT 原论文（重点看 Method、Action Chunking 与 Temporal Ensembling）' },
+          { id: 'w10-3', text: '在下方随手记总结：为什么传统单步行为克隆(BC)在真机上极易抖动和跑偏？' }
+        ],
+        content: `
+          <h2 id="w10-res" class="text-lg font-bold mb-2">本周直达学习资源</h2>
+          ${renderResCards(['r22', 'r19', 'r24'])}
+
+          <h2 id="w10-steps" class="text-lg font-bold mt-6 mb-2">自动化视角秒懂 ACT 三大核心设计</h2>
+          ${stepCard(1, '拆解 ACT 的三个关键组件', `
+            <ul class="list-disc pl-5 space-y-2">
+              <li><strong>Action Chunking（动作分块）：</strong> 传统 BC 每一步只预测下一帧动作，微小误差会不断累积导致偏离示范分布（Compounding Error）。ACT 一次预测未来 <code>k=50~100</code> 步轨迹，直接把任务有效视野缩短 k 倍。</li>
+              <li><strong>CVAE（条件变分自编码器）：</strong> 人类遥操作采集的数据有随机性（比如有时从左边绕、有时从右边绕）。直接用 MSE 回归会导致网络取平均值“撞向中间”，CVAE 用隐变量 <code>z</code> 捕捉这种多模态风格差异；推理时把 <code>z</code> 置零即可稳定输出。</li>
+              <li><strong>Temporal Ensembling（时间集成）：</strong> 在每个控制周期，对历史 k 次预测出来的当前时刻动作做指数加权平均 <code>w_i = exp(-m * i)</code>，相当于控制工程中的平滑低通滤波，极大减轻真机抖动。</li>
+            </ul>
+          `)}
+          ${aiPromptCard('请用控制工程的语言，帮我对比分析 ACT 中 Temporal Ensembling 参数 m 取值过大或过小分别会对 B601-DM 机械臂的响应速度和轨迹平滑度带来什么影响？')}
+        `
+      },
+
+      w11: {
+        id: 'w11', cat: '阶段三：具身策略与源码', title: 'W11 · 精读 Diffusion Policy 与去噪动作生成',
+        badges: ['Diffusion Policy', '生成式策略', '对比分析'],
+        tasks: [
+          { id: 'w11-1', text: '阅读《Robot Learning: A Tutorial》扩散模型与 Diffusion Policy 章节' },
+          { id: 'w11-2', text: '精读 Diffusion Policy 原论文，理解条件去噪网络如何预测动作序列噪声' },
+          { id: 'w11-3', text: '整理一张 ACT vs Diffusion Policy 的核心差异与硬件显存/延迟对比表' }
+        ],
+        content: `
+          <h2 id="w11-res" class="text-lg font-bold mb-2">本周直达学习资源</h2>
+          ${renderResCards(['r23', 'r19'])}
+
+          <h2 id="w11-steps" class="text-lg font-bold mt-6 mb-2">ACT vs Diffusion Policy 工程选型速查表</h2>
+          <div class="overflow-x-auto my-4 rounded-xl border" style="border-color: var(--border-color);">
+            <table class="w-full text-xs sm:text-sm text-left">
+              <thead style="background-color: var(--bg-sidebar);">
+                <tr>
+                  <th class="p-3 border-b" style="border-color: var(--border-color);">对比维度</th>
+                  <th class="p-3 border-b text-[#8fc31f]" style="border-color: var(--border-color);">ACT (Action Chunking)</th>
+                  <th class="p-3 border-b text-sky-400" style="border-color: var(--border-color);">Diffusion Policy</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y" style="border-color: var(--border-color);">
+                <tr><td class="p-3 font-semibold">生成原理</td><td class="p-3">CVAE + Transformer 一次前向输出</td><td class="p-3">从高斯噪声经 10–100 步迭代去噪输出</td></tr>
+                <tr><td class="p-3 font-semibold">多模态动作表达</td><td class="p-3">良好（适合相对规整的抓取/插装）</td><td class="p-3">极强（多路径绕障、非抓推拨等优势明显）</td></tr>
+                <tr><td class="p-3 font-semibold">真机推理速度</td><td class="p-3">极快（单次前向，轻松 30–50Hz）</td><td class="p-3">较慢（需 DDIM 加速至 10–16 步去噪）</td></tr>
+                <tr><td class="p-3 font-semibold">训练显存门槛</td><td class="p-3">低（6–8GB 显存即可起步）</td><td class="p-3">中等（12–16GB 更从容）</td></tr>
+              </tbody>
+            </table>
+          </div>
+          ${aiPromptCard('请帮我通俗解释 Diffusion Policy 的三个时间窗口超参数：观测视野 To、预测视野 Tp 和执行视野 Ta。如果我的 B601-DM 相机采集帧率是 30Hz，这三个参数分别设多少比较合理？')}
+        `
+      },
+
+      w12: {
+        id: 'w12', cat: '阶段三：具身策略与源码', title: 'W12 · 精读 LeRobot 源码结构与 B601-DM 对接手册',
+        badges: ['LeRobot源码', '数据格式', '阶段收官'],
+        tasks: [
+          { id: 'w12-1', text: '将官方 LeRobot 仓库克隆到本地 VS Code，熟悉四大核心目录结构' },
+          { id: 'w12-2', text: '精读 Seeed Wiki《reBot B601-DM in LeRobot》，摸清数据采集与训练配置项' },
+          { id: 'w12-3', text: '完成【★ 阶段三实战作业】，画出 LeRobot 训练主链路图' }
+        ],
+        content: `
+          <h2 id="w12-res" class="text-lg font-bold mb-2">本周直达学习资源</h2>
+          ${renderResCards(['r24', 'r25', 'r19'])}
+
+          <h2 id="w12-steps" class="text-lg font-bold mt-6 mb-2">VS Code 源码导读路线（只看这 4 个目录）</h2>
+          ${stepCard(1, '克隆仓库并按调用顺序精读核心文件', `
+            ${codeBlock('bash', `git clone https://github.com/huggingface/lerobot.git
+cd lerobot && code .`)}
+            <ul class="list-disc pl-5 space-y-1.5 mt-2">
+              <li><code>lerobot/common/datasets/lerobot_dataset.py</code>：看懂 Parquet 表格（存关节状态与动作）+ MP4 视频帧如何通过时间戳对齐并按 <code>delta_timestamps</code> 切出动作分块。</li>
+              <li><code>lerobot/common/policies/act/modeling_act.py</code>：对照第 10 周论文，重点看 <code>select_action()</code>（推理）和 <code>forward()</code>（训练算 Loss）。</li>
+              <li><code>lerobot/common/robots/</code>：看懂真机抽象类如何读取 <code>observation</code>（关节+多路相机）和下发 <code>action</code>。</li>
+              <li><code>lerobot/scripts/train.py</code>：串起配置文件加载、数据集实例化、模型归一化与训练循环的主入口。</li>
+            </ul>
+          `)}
+          ${aiPromptCard('我正在 VS Code 里阅读 Hugging Face LeRobot 源码中的 modeling_act.py。请帮我重点解读：1) 为什么训练前必须对 observation.state 和 action 做 Normalize（均值方差归一化），推理后再 Unnormalize？2) select_action() 里的动作队列 _action_queue 是怎么避免每帧都重新推理的？')}
+        `
+      },
+
+      p3: {
+        id: 'p3', cat: '阶段三：具身策略与源码', title: '★ 阶段三实战：LeRobot 数据流解剖与策略对比报告',
+        isProject: true,
+        badges: ['阶段实战3', '源码解剖', '论文笔记'],
+        tasks: [
+          { id: 'p3-1', text: '【基础作业】绘制 1 页清晰的 LeRobot 训练与真机推理双链路流程图' },
+          { id: 'p3-2', text: '【进阶作业】在本地纯 CPU 加载 lerobot/pusht 1 个样本，打印并验证所有字段 shape 与归一化统计量' },
+          { id: 'p3-3', text: '【科研拓展】撰写 800 字技术短评：探讨如何把达妙电机力矩反馈融入 ACT 输入端' }
+        ],
+        content: `
+          <h2 id="p3-arch" class="text-lg font-bold mb-2">LeRobot 训练与推理双链路全景图</h2>
+          <div class="my-4 p-4 rounded-xl border overflow-x-auto" style="background-color: var(--bg-card); border-color: var(--border-color);">
+            <svg viewBox="0 0 760 140" class="w-full min-w-[540px] h-auto">
+              <defs><marker id="arr3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#c084fc"/></marker></defs>
+              <rect x="15" y="35" width="150" height="68" rx="10" fill="rgba(143,195,31,0.12)" stroke="#8fc31f" stroke-width="1.5"/>
+              <text x="90" y="62" text-anchor="middle" fill="#8fc31f" font-size="12" font-weight="bold">LeRobotDataset</text>
+              <text x="90" y="82" text-anchor="middle" fill="#94a3b8" font-size="10">Parquet状态 + MP4视频</text>
+              <line x1="165" y1="69" x2="210" y2="69" stroke="#c084fc" stroke-width="2" marker-end="url(#arr3)"/>
+
+              <rect x="215" y="35" width="150" height="68" rx="10" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="1.5"/>
+              <text x="290" y="62" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="bold">Normalize 层</text>
+              <text x="290" y="82" text-anchor="middle" fill="#94a3b8" font-size="10">Mean/Std 或 Min/Max</text>
+              <line x1="365" y1="69" x2="410" y2="69" stroke="#c084fc" stroke-width="2" marker-end="url(#arr3)"/>
+
+              <rect x="415" y="35" width="155" height="68" rx="10" fill="rgba(192,132,252,0.14)" stroke="#c084fc" stroke-width="1.5"/>
+              <text x="492" y="62" text-anchor="middle" fill="#c084fc" font-size="12" font-weight="bold">ACT / DP Policy</text>
+              <text x="492" y="82" text-anchor="middle" fill="#94a3b8" font-size="10">输出 Chunk 动作序列</text>
+              <line x1="570" y1="69" x2="615" y2="69" stroke="#c084fc" stroke-width="2" marker-end="url(#arr3)"/>
+
+              <rect x="620" y="35" width="125" height="68" rx="10" fill="rgba(244,63,94,0.12)" stroke="#f43f5e" stroke-width="1.5"/>
+              <text x="682" y="62" text-anchor="middle" fill="#f43f5e" font-size="12" font-weight="bold">Unnormalize</text>
+              <text x="682" y="82" text-anchor="middle" fill="#94a3b8" font-size="10">下发 B601-DM 电机</text>
+            </svg>
+          </div>
+          ${callout('info', '为什么“力矩反馈融入 ACT”是极佳的硕士开题思路？', '纯视觉策略在插拔、拧盖、擦拭等接触密集型任务中极易卡死或过载。你的 B601-DM 使用达妙准直驱电机，天然能读出各关节电流/估计力矩，将其作为额外本体 Token 拼入策略，刚好发挥你自动化+机械双背景优势。')}
+        `
+      },
+
+      // ================= STAGE 4 (W13-W16) =================
+      w13: {
+        id: 'w13', cat: '阶段四：云端闭环与筹备', title: 'W13 · 云端 GPU 跑通 LeRobot 首次训练闭环',
+        badges: ['Colab/AutoDL', 'PushT训练', '零独显实战'],
+        tasks: [
+          { id: 'w13-1', text: '任选 Google Colab (免费 T4) 或 AutoDL (4090) 配好 LeRobot 训练环境' },
+          { id: 'w13-2', text: '启动 lerobot/pusht 轻量仿真数据集上的 Diffusion Policy 或 ACT 训练' },
+          { id: 'w13-3', text: '观察并截屏 Loss 下降曲线，将训练好的 checkpoint 权重持久化保存' }
+        ],
+        content: `
+          <h2 id="w13-res" class="text-lg font-bold mb-2">本周直达学习资源</h2>
+          ${renderResCards(['r26', 'r27', 'r28', 'r24'])}
+
+          <h2 id="w13-steps" class="text-lg font-bold mt-6 mb-2">双平台一键切换实操命令</h2>
+          <div class="my-4 rounded-xl border overflow-hidden" style="background-color: var(--bg-card); border-color: var(--border-color);">
+            <div class="flex border-b text-xs font-bold" style="border-color: var(--border-color);">
+              <button id="tab-btn-colab" onclick="switchW13Tab('colab')" class="flex-1 py-2.5 px-4 bg-[#8fc31f] text-[#111214] transition">方案 A：Google Colab（免费 T4）</button>
+              <button id="tab-btn-autodl" onclick="switchW13Tab('autodl')" class="flex-1 py-2.5 px-4 hover:text-[#8fc31f] transition">方案 B：AutoDL（国内 4090 推荐）</button>
+            </div>
+            <div id="tab-panel-colab" class="p-4 text-sm space-y-2">
+              <p>打开 Colab 新建 Notebook → 顶部菜单 <strong>代码执行程序 → 更改运行时类型 → 选 T4 GPU</strong>，依次执行：</p>
+              ${codeBlock('bash', `# 1. 挂载 Google Drive 防止断连丢失权重
+from google.colab import drive
+drive.mount('/content/drive')
+
+# 2. 安装 LeRobot 与 pusht 仿真依赖
+!git clone https://github.com/huggingface/lerobot.git
+%cd lerobot
+!pip install -e ".[pusht]"
+
+# 3. 启动轻量验证训练（T4 上约 15–25 分钟可见明显收敛）
+!python lerobot/scripts/train.py \\
+  --dataset.repo_id=lerobot/pusht \\
+  --policy.type=diffusion \\
+  --output_dir=/content/drive/MyDrive/rebot_exp/pusht_dp \\
+  --steps=10000 \\
+  --batch_size=32 \\
+  --eval_freq=2500`)}
+            </div>
+            <div id="tab-panel-autodl" class="p-4 text-sm space-y-2 hidden">
+              <p>在 AutoDL 租一张 RTX 4090（PyTorch 2.3+ / CUDA 12.1 镜像，约 1.8 元/小时），SSH 连入后在数据盘 <code>/root/autodl-tmp</code> 操作：</p>
+              ${codeBlock('bash', `# 1. 启用国内学术加速（如拉取 Hugging Face 慢）
+export HF_ENDPOINT=https://hf-mirror.com
+
+# 2. 创建环境并安装 LeRobot
+conda create -y -n lerobot python=3.10 && conda activate lerobot
+cd /root/autodl-tmp && git clone https://github.com/huggingface/lerobot.git
+cd lerobot && pip install -e ".[pusht]"
+
+# 3. 4090 全速训练（10000 步仅需几分钟）
+python lerobot/scripts/train.py \\
+  --dataset.repo_id=lerobot/pusht \\
+  --policy.type=diffusion \\
+  --output_dir=/root/autodl-tmp/outputs/pusht_dp \\
+  --steps=10000 \\
+  --batch_size=64 \\
+  --eval_freq=2500`)}
+            </div>
+          </div>
+          ${aiPromptCard('我在云端跑 LeRobot 的 train.py 时遇到了依赖版本冲突或显存不足(CUDA OOM)。请告诉我该如何通过调整 batch_size、num_workers 和混合精度参数来稳定训练，以及如何从中断的 checkpoint 断点续训？')}
+        `
+      },
+
+      w14: {
+        id: 'w14', cat: '阶段四：云端闭环与筹备', title: 'W14 · 仿真推理评估与 B601-DM 开工速查卡',
+        badges: ['策略评估', '真机预演', '命令清单'],
+        tasks: [
+          { id: 'w14-1', text: '用 eval.py 加载第 13 周权重，在仿真中跑通评估并下载成功执行的 MP4 回放视频' },
+          { id: 'w14-2', text: '把 Seeed 官方《B601-DM in LeRobot》接线、校准与采集命令整理成中文操作卡' },
+          { id: 'w14-3', text: '核对实验室主臂、从臂电源与 USB-CAN 转换器配件是否齐全' }
+        ],
+        content: `
+          <h2 id="w14-res" class="text-lg font-bold mb-2">本周直达学习资源</h2>
+          ${renderResCards(['r25', 'r8', 'r28'])}
+
+          <h2 id="w14-steps" class="text-lg font-bold mt-6 mb-2">保姆级分步实操</h2>
+          ${stepCard(1, '运行仿真评估并导出可视化视频', `
+            ${codeBlock('bash', `python lerobot/scripts/eval.py \\
+  --policy.path=outputs/pusht_dp/checkpoints/last/pretrained_model \\
+  --env.type=pusht \\
+  --eval.batch_size=10 \\
+  --eval.n_episodes=10 \\
+  --use_amp=false \\
+  --device=cuda`)}
+            <p class="text-xs text-[#8fc31f]">✅ 验收预期：在输出目录的 <code>videos/</code> 中看到蓝色推块把 T 形物块稳稳推入目标轮廓内的 MP4 视频。</p>
+          `)}
+          ${stepCard(2, '提前熟悉研一下 B601-DM 遥操作数据采集四步曲', `
+            <p>研一下拿到工作站后，真机开工只需照着这四步走：<strong>① 固定底座与 24V 供电 → ② 运行主从臂零点校准脚本 → ③ 绑定双相机设备号并检查 30Hz 流畅度 → ④ 采集 50 条抓取示范轨迹并本地训练 ACT</strong>。</p>
+          `)}
+        `
+      },
+
+      w15: {
+        id: 'w15', cat: '阶段四：云端闭环与筹备', title: 'W15 · 机械画图实战：相机固定支架设计',
+        badges: ['机械画图', '3D打印', '视角优化'],
+        tasks: [
+          { id: 'w15-1', text: '实地用游标卡尺测量实验室桌面厚度、B601-DM 腕部安装孔距与摄像头尺寸' },
+          { id: 'w15-2', text: '用 SolidWorks / Fusion 360 画出“腕部相机支架”和“桌面全局相机支架”' },
+          { id: 'w15-3', text: '导出 STL 文件并检查最小壁厚（≥2.5mm）与线缆防拉扯绑扎位' }
+        ],
+        content: `
+          <h2 id="w15-res" class="text-lg font-bold mb-2">本周直达学习资源</h2>
+          ${renderResCards(['r29', 'r30', 'r8'])}
+
+          <h2 id="w15-steps" class="text-lg font-bold mt-6 mb-2">机械背景加分项：支架设计 4 条硬规范</h2>
+          ${stepCard(1, '避开具身视觉采集中最坑的硬件细节', `
+            <ul class="list-disc pl-5 space-y-2">
+              <li><strong>腕部相机倾角：</strong> 镜头相对末端轴线向下倾斜 <strong>20°–30°</strong>，保证夹爪张开和闭合时，指尖与待抓取物体始终处于画面中下部。</li>
+              <li><strong>线缆应力消除：</strong> 支架侧面必须设计 2 个扎带穿孔，把 USB 相机线牢牢绑在支架上，否则机械臂旋转几十次后 USB 口必松动断连。</li>
+              <li><strong>桌面全局支架刚度：</strong> 千万不要用软管蛇形支架！轻微触碰桌面就会让视角漂移，导致模仿学习泛化崩溃；建议用 2020 铝型材或加厚 3D 打印夹具锁死。</li>
+              <li><strong>打印公差预留：</strong> M3/M4 螺丝通孔单边放大 0.2mm（例如 M3 画 Ø3.4mm），卡槽间隙留 0.3mm。</li>
+            </ul>
+          `)}
+          ${aiPromptCard('我正在为 Seeed B601-DM 机械臂设计 3D 打印的腕部相机支架和桌面全局相机支架。请帮我整理一份 3D 打印（PLA/PETG 材料）结构件的壁厚、圆角加强筋、螺丝孔公差与防干涉检查清单。')}
+        `
+      },
+
+      w16: {
+        id: 'w16', cat: '阶段四：云端闭环与筹备', title: 'W16 · 期末收官、导师汇报与工作站定稿',
+        badges: ['汇报提纲', '硬件定稿', '阶段收官'],
+        tasks: [
+          { id: 'w16-1', text: '整理整学期 Git 仓库、分类笔记与排错手册，导出全量 JSON 与 MD 备份' },
+          { id: 'w16-2', text: '结合【工作站配置】页面敲定研一下台式机方案，与导师沟通经费或自费采购' },
+          { id: 'w16-3', text: '完成 1–2 页《研一上进度与研一下 B601-DM 真机实验计划》并完成【★ 阶段四实战作业】' }
+        ],
+        content: `
+          <h2 id="w16-res" class="text-lg font-bold mb-2">本周直达学习资源</h2>
+          ${renderResCards(['r31', 'r25'])}
+          ${callout('tip', '给导师的 1 页高含金量汇报结构', '1) <b>研一上已完成（可演示证据）</b>：B601-DM RViz2/MoveIt2 仿真、Pinocchio FK/IK 验证、云端 LeRobot 仿真训练回放视频、3D 打印相机支架图纸。<br>2) <b>研一下第 1–2 月里程碑</b>：工作站装机 → 主从臂联调 → 采集 50 条桌面抓取跑通真机 ACT 闭环。<br>3) <b>研一下课题切入方向</b>：探索达妙电机 MIT 力矩模式与视觉策略融合的精细接触操作。')}
+          <div class="mt-4">
+            <button onclick="navigateTo('workstation')" class="px-4 py-2 rounded-xl bg-[#8fc31f] text-[#111214] font-bold text-xs hover:bg-[#a3dc29] transition">前往查看三档台式工作站配置清单 →</button>
+          </div>
+        `
+      },
+
+      p4: {
+        id: 'p4', cat: '阶段四：云端闭环与筹备', title: '★ 阶段四实战：端到端云端闭环与研一下开工包',
+        isProject: true,
+        badges: ['终极验收', '云端闭环', 'STL图纸'],
+        tasks: [
+          { id: 'p4-1', text: '【基础作业】云端训练 + 评估全流程跑通，归档 Loss 曲线截图与仿真成功 MP4 视频' },
+          { id: 'p4-2', text: '【进阶作业】输出可直接 3D 打印的腕部 + 桌面相机支架 STL 文件及 BOM 螺丝清单' },
+          { id: 'p4-3', text: '【科研拓展】形成 1 份含 3 篇精读顶会论文与实验设想的《研一下开题预研备忘录》' }
+        ],
+        content: `
+          <h2 id="p4-arch" class="text-lg font-bold mb-2">从研一上无缝过渡到研一下真机的交付清单</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 my-4 text-sm">
+            <div class="p-4 rounded-xl border" style="background-color: var(--bg-card); border-color: var(--border-color);">
+              <div class="font-bold text-[#8fc31f] mb-1">1. 软件与算法资产</div>
+              <p class="text-xs leading-relaxed" style="color: var(--text-muted);">个人 Git 仓库（ROS2/Pinocchio/PyTorch 练习）、云端 PushT 权重与回放视频、完整的中文排错手册。</p>
+            </div>
+            <div class="p-4 rounded-xl border" style="background-color: var(--bg-card); border-color: var(--border-color);">
+              <div class="font-bold text-sky-400 mb-1">2. 硬件与结构资产</div>
+              <p class="text-xs leading-relaxed" style="color: var(--text-muted);">腕部与桌面相机 3D 打印 STL 图纸、USB 固定与供电方案、敲定的研一下 GPU 工作站配置单。</p>
+            </div>
+            <div class="p-4 rounded-xl border" style="background-color: var(--bg-card); border-color: var(--border-color);">
+              <div class="font-bold text-purple-400 mb-1">3. 课题与论文资产</div>
+              <p class="text-xs leading-relaxed" style="color: var(--text-muted);">ACT/DP 精读笔记、面向导师的 1–2 页进度与研一下“视觉+力控”课题预研汇报文档。</p>
+            </div>
+          </div>
+        `
+      },
+
+      // ================= TOOL PAGES =================
+      resources: {
+        id: 'resources', cat: '学习工具箱', title: '📺 视频与精选资源导航库 (31项)',
+        isCustomResources: true,
+        badges: ['全免费/开源', '按类型筛选', '按阶段筛选'],
+        content: ''
+      },
+
+      'notes-hub': {
+        id: 'notes-hub', cat: '学习工具箱', title: '📝 分类笔记汇总中心与存档同步',
+        isCustomNotesHub: true,
+        badges: ['7大知识分类', '多维分组', 'JSON备份恢复'],
+        content: ''
+      },
+
+      'debug-book': {
+        id: 'debug-book', cat: '学习工具箱', title: '🐛 我的具身排错手册',
+        isCustomDebug: true,
+        badges: ['本地持久化', '报错沉淀'],
+        content: ''
+      },
+
+      workstation: {
+        id: 'workstation', cat: '学习工具箱', title: '🖥️ 研一下具身实验台式工作站配置单',
+        badges: ['8k / 1.5w / 2.5w', 'USB多口避坑', 'Ubuntu原生'],
+        tasks: [
+          { id: 'ws-1', text: '确认采购主机主板后置高速 USB 口 ≥ 6 个（满足双路 USB-CAN + 2~3 路相机）' },
+          { id: 'ws-2', text: '购机后直接安装原生 Ubuntu 22.04，配置独立高速 NVMe 固态用于存视频数据集' }
+        ],
+        content: `
+          ${callout('warn', '选机 3 条黄金避坑准则', '1. <b>优先台式机而非游戏本</b>：长时间训练不降频，同价位显存大一截，USB 供电稳。<br>2. <b>显存是第一指标</b>：16GB 流畅跑 ACT/DP，24GB–32GB 解锁 Isaac Lab 与本地 VLA 大模型微调。<br>3. <b>主板后置 USB 接口要足</b>：主从臂两路 USB-CAN + 2~3 个高清相机切忌全插一个廉价扩展坞。')}
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 my-5">
+            <div class="rounded-xl p-4 border flex flex-col justify-between" style="background-color: var(--bg-card); border-color: var(--border-color);">
+              <div>
+                <div class="text-xs font-mono text-sky-400 font-bold">高性价比入门档</div>
+                <div class="text-xl font-extrabold my-1">¥ 7,500 – 9,000</div>
+                <ul class="text-xs space-y-2 mt-3" style="color: var(--text-muted);">
+                  <li><strong>GPU：</strong>RTX 4060 Ti 16GB 或 5070 Ti 16GB</li>
+                  <li><strong>CPU：</strong>i5-13600KF / R5 7500F</li>
+                  <li><strong>内存：</strong>32GB DDR5 (16G×2)</li>
+                  <li><strong>硬盘：</strong>1TB NVMe PCIe 4.0</li>
+                  <li><strong>电源：</strong>750W 金牌全模组</li>
+                </ul>
+              </div>
+              <div class="mt-4 pt-3 border-t text-[11px] text-sky-400" style="border-color: var(--border-color);">适合：流畅跑通 B601-DM 真机 ACT、Diffusion Policy 与 MuJoCo 仿真。</div>
+            </div>
+
+            <div class="rounded-xl p-4 border-2 border-[#8fc31f] flex flex-col justify-between relative" style="background-color: var(--bg-card);">
+              <span class="absolute -top-2.5 right-3 px-2 py-0.5 rounded-full bg-[#8fc31f] text-[#111214] text-[10px] font-extrabold">最推荐主战档</span>
+              <div>
+                <div class="text-xs font-mono text-[#8fc31f] font-bold">主力科研全能档</div>
+                <div class="text-xl font-extrabold my-1">¥ 15,000 – 18,000</div>
+                <ul class="text-xs space-y-2 mt-3" style="color: var(--text-muted);">
+                  <li><strong>GPU：</strong>RTX 4090 24GB（或靠谱二手 3090 24GB 降预算）</li>
+                  <li><strong>CPU：</strong>i7-14700K / R7 7700X</li>
+                  <li><strong>内存：</strong>64GB DDR5 (32G×2)</li>
+                  <li><strong>硬盘：</strong>2TB NVMe PCIe 4.0</li>
+                  <li><strong>电源：</strong>1000W ATX3.0 金牌</li>
+                </ul>
+              </div>
+              <div class="mt-4 pt-3 border-t text-[11px] text-[#8fc31f]" style="border-color: var(--border-color);">适合：通吃 ACT/DP、Isaac Lab 仿真训练以及本地 7B 级 VLA 推理。</div>
+            </div>
+
+            <div class="rounded-xl p-4 border flex flex-col justify-between" style="background-color: var(--bg-card); border-color: var(--border-color);">
+              <div>
+                <div class="text-xs font-mono text-purple-400 font-bold">课题组经费一步到位</div>
+                <div class="text-xl font-extrabold my-1">¥ 25,000+</div>
+                <ul class="text-xs space-y-2 mt-3" style="color: var(--text-muted);">
+                  <li><strong>GPU：</strong>RTX 5090 / 5090 D (32GB)</li>
+                  <li><strong>CPU：</strong>R9 9950X / i9-14900K</li>
+                  <li><strong>内存：</strong>64GB–128GB DDR5</li>
+                  <li><strong>硬盘：</strong>2TB 系统 + 4TB 数据集盘</li>
+                  <li><strong>电源：</strong>1200W 白金全模组</li>
+                </ul>
+              </div>
+              <div class="mt-4 pt-3 border-t text-[11px] text-purple-400" style="border-color: var(--border-color);">适合：大规模 Isaac Lab 并行 RL、高分辨率多视角 VLA 微调与世界模型实验。</div>
+            </div>
+          </div>
+        `
+      }
+    };
+
+    const CATEGORIES = [
+      { title: '起点与规划', pages: ['overview'] },
+      { title: '阶段一：底座与坐标 (W1–W4)', pages: ['w1', 'w2', 'w3', 'w4', 'p1'] },
+      { title: '阶段二：规划与PyTorch (W5–W8)', pages: ['w5', 'w6', 'w7', 'w8', 'p2'] },
+      { title: '阶段三：具身策略与源码 (W9–W12)', pages: ['w9', 'w10', 'w11', 'w12', 'p3'] },
+      { title: '阶段四：云端闭环与筹备 (W13–W16)', pages: ['w13', 'w14', 'w15', 'w16', 'p4'] },
+      { title: '学习工具箱', pages: ['resources', 'notes-hub', 'debug-book', 'workstation'] }
+    ];
+
+    const ORDERED_PAGE_IDS = CATEGORIES.flatMap(c => c.pages);
+
+    // =========================================================================
+    // 5. CORE UTILITIES (TOAST, CLIPBOARD, THEME, MOBILE MENU)
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast-box');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2200);
+    }
+
+    function copyText(text, successMsg = '已复制到剪贴板') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (e) {
+        showToast('复制失败，请手动选中复制');
+      }
+      document.body.removeChild(ta);
+    }
+
+    window.copyStoredCode = function(id) {
+      if (CODE_STORE[id]) copyText(CODE_STORE[id]);
+    };
+
+    window.switchW13Tab = function(which) {
+      const isColab = which === 'colab';
+      const btnC = document.getElementById('tab-btn-colab');
+      const btnA = document.getElementById('tab-btn-autodl');
+      const panC = document.getElementById('tab-panel-colab');
+      const panA = document.getElementById('tab-panel-autodl');
+      if (!btnC || !btnA || !panC || !panA) return;
+      panC.classList.toggle('hidden', !isColab);
+      panA.classList.toggle('hidden', isColab);
+      btnC.className = isColab ? 'flex-1 py-2.5 px-4 bg-[#8fc31f] text-[#111214] transition' : 'flex-1 py-2.5 px-4 hover:text-[#8fc31f] transition';
+      btnA.className = !isColab ? 'flex-1 py-2.5 px-4 bg-[#8fc31f] text-[#111214] transition' : 'flex-1 py-2.5 px-4 hover:text-[#8fc31f] transition';
+    };
+
+    function applyTheme() {
+      const isDark = state.theme === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      const btn = document.getElementById('theme-toggle-btn');
+      if (btn) btn.textContent = isDark ? '☀️' : '🌙';
+    }
+
+    window.toggleTheme = function() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem(STORAGE_KEYS.THEME, state.theme); } catch(e){}
+      applyTheme();
+    };
+
+    window.toggleMobileSidebar = function(forceOpen) {
+      const sb = document.getElementById('left-sidebar');
+      const bd = document.getElementById('mobile-backdrop');
+      if (!sb || !bd) return;
+      const isOpen = typeof forceOpen === 'boolean' ? forceOpen : sb.classList.contains('-translate-x-full');
+      sb.classList.toggle('-translate-x-full', !isOpen);
+      bd.classList.toggle('hidden', !isOpen);
+    };
+
+    // =========================================================================
+    // 6. RESOURCES HUB & DEBUG HANDBOOK MODULES
+    // =========================================================================
+    let hubTypeFilter = 'all';
+    let hubStageFilter = 'all';
+
+    function renderResourcesHubHTML() {
+      return `
+        <div class="rounded-xl p-4 border mb-5 flex flex-wrap items-center justify-between gap-3" style="background-color: var(--bg-card); border-color: var(--border-color);">
+          <div class="flex flex-wrap gap-1.5 text-xs" id="res-type-filters">
+            ${[
+              ['all','全部 (31)'],['video','📺 视频'],['doc','📖 文档'],['paper','📄 论文'],['code','💻 代码'],['tool','🛠️ 工具']
+            ].map(([k, lbl]) => `<button onclick="setResType('${k}')" class="px-2.5 py-1 rounded-full border transition ${hubTypeFilter===k ? 'bg-[#8fc31f] text-[#111214] border-[#8fc31f] font-bold' : 'hover:border-[#8fc31f]'}" style="${hubTypeFilter===k?'':'border-color: var(--border-color);'}">${lbl}</button>`).join('')}
+          </div>
+          <select onchange="setResStage(this.value)" class="px-3 py-1.5 rounded-lg border text-xs outline-none focus:border-[#8fc31f]" style="background-color: var(--bg-main); border-color: var(--border-color);">
+            <option value="all">全部阶段</option>
+            <option value="s1">阶段一 (W1–W4)</option>
+            <option value="s2">阶段二 (W5–W8)</option>
+            <option value="s3">阶段三 (W9–W12)</option>
+            <option value="s4">阶段四 (W13–W16)</option>
+          </select>
+        </div>
+        <div id="res-hub-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+      `;
+    }
+
+    function renderHubGrid() {
+      const grid = document.getElementById('res-hub-grid');
+      if (!grid) return;
+      const items = RESOURCES.filter(r =>
+        (hubTypeFilter === 'all' || r.type === hubTypeFilter) &&
+        (hubStageFilter === 'all' || r.stage === hubStageFilter)
+      );
+      grid.innerHTML = items.map(r => `
+        <a href="${r.url}" target="_blank" rel="noopener noreferrer"
+           class="group rounded-xl p-4 border transition hover:border-[#8fc31f] flex flex-col justify-between gap-2"
+           style="background-color: var(--bg-card); border-color: var(--border-color);">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              ${resBadge(r.type)}
+              <span class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-white/5" style="color: var(--text-muted);">${r.tag}</span>
+            </div>
+            <div class="font-bold text-sm group-hover:text-[#8fc31f] transition">${r.title} ↗</div>
+            <p class="text-xs mt-1.5 leading-relaxed" style="color: var(--text-muted);">${r.desc}</p>
+          </div>
+        </a>
+      `).join('');
+    }
+
+    window.setResType = function(t) {
+      hubTypeFilter = t;
+      const wrap = document.getElementById('res-type-filters');
+      if (wrap) {
+        wrap.innerHTML = [
+          ['all','全部 (31)'],['video','📺 视频'],['doc','📖 文档'],['paper','📄 论文'],['code','💻 代码'],['tool','🛠️ 工具']
+        ].map(([k, lbl]) => `<button onclick="setResType('${k}')" class="px-2.5 py-1 rounded-full border transition ${hubTypeFilter===k ? 'bg-[#8fc31f] text-[#111214] border-[#8fc31f] font-bold' : 'hover:border-[#8fc31f]'}" style="${hubTypeFilter===k?'':'border-color: var(--border-color);'}">${lbl}</button>`).join('');
+      }
+      renderHubGrid();
+    };
+    window.setResStage = function(s) { hubStageFilter = s; renderHubGrid(); };
+
+    function renderDebugBookHTML() {
+      return `
+        <div class="rounded-xl p-4 sm:p-5 border mb-5 space-y-3" style="background-color: var(--bg-card); border-color: var(--border-color);">
+          <div class="font-bold text-sm text-[#8fc31f]">+ 新增排错记录</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input id="dbg-tag" type="text" placeholder="分类标签 (如 ROS2 / CAN / Conda)" class="px-3 py-2 rounded-lg border text-xs outline-none focus:border-[#8fc31f]" style="background-color: var(--bg-main); border-color: var(--border-color);" />
+            <input id="dbg-title" type="text" placeholder="报错简述 / 标题" class="sm:col-span-2 px-3 py-2 rounded-lg border text-xs outline-none focus:border-[#8fc31f]" style="background-color: var(--bg-main); border-color: var(--border-color);" />
+          </div>
+          <textarea id="dbg-symptom" rows="2" placeholder="报错现象 / 终端日志关键行..." class="w-full p-2.5 rounded-lg border text-xs outline-none focus:border-[#8fc31f]" style="background-color: var(--bg-main); border-color: var(--border-color);"></textarea>
+          <textarea id="dbg-solution" rows="2" placeholder="最终解决办法与命令..." class="w-full p-2.5 rounded-lg border text-xs outline-none focus:border-[#8fc31f]" style="background-color: var(--bg-main); border-color: var(--border-color);"></textarea>
+          <div class="flex justify-end">
+            <button onclick="addDebugEntry()" class="px-4 py-1.5 rounded-lg bg-[#8fc31f] hover:bg-[#a3dc29] text-[#111214] font-bold text-xs transition">保存排错记录</button>
+          </div>
+        </div>
+        <div id="debug-list" class="space-y-3"></div>
+      `;
+    }
+
+    function renderDebugList() {
+      const el = document.getElementById('debug-list');
+      if (!el) return;
+      if (!state.debugs.length) {
+        el.innerHTML = `<div class="py-10 text-center text-xs rounded-xl border border-dashed" style="border-color: var(--border-color); color: var(--text-muted);">暂无排错记录</div>`;
+        return;
+      }
+      el.innerHTML = state.debugs.map(d => `
+        <div class="rounded-xl p-4 border space-y-2" style="background-color: var(--bg-card); border-color: var(--border-color);">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded text-[11px] font-mono bg-amber-500/15 text-amber-400 border border-amber-500/30">${escapeHTML(d.tag || '通用')}</span>
+              <span class="font-bold text-sm">${escapeHTML(d.title)}</span>
+            </div>
+            <button onclick="deleteDebugEntry('${d.id}')" class="text-xs text-red-400 hover:underline">删除</button>
+          </div>
+          ${d.symptom ? `<div class="text-xs" style="color: var(--text-muted);"><strong>现象：</strong>${formatNoteContent(d.symptom)}</div>` : ''}
+          <div class="text-xs text-[#8fc31f]/95"><strong>解决：</strong>${formatNoteContent(d.solution)}</div>
+        </div>
+      `).join('');
+    }
+
+    window.addDebugEntry = function() {
+      const tag = document.getElementById('dbg-tag').value.trim() || 'ROS2 / 环境';
+      const title = document.getElementById('dbg-title').value.trim();
+      const symptom = document.getElementById('dbg-symptom').value.trim();
+      const solution = document.getElementById('dbg-solution').value.trim();
+      if (!title || !solution) { showToast('请至少填写标题和解决办法'); return; }
+      state.debugs.unshift({ id: 'dbg-' + Date.now(), tag, title, symptom, solution });
+      saveDebugs();
+      document.getElementById('dbg-title').value = '';
+      document.getElementById('dbg-symptom').value = '';
+      document.getElementById('dbg-solution').value = '';
+      renderDebugList();
+      showToast('已存入排错手册');
+    };
+
+    window.deleteDebugEntry = function(id) {
+      state.debugs = state.debugs.filter(d => d.id !== id);
+      saveDebugs();
+      renderDebugList();
+      showToast('已删除');
+    };
+
+    // =========================================================================
+    // 7. CATEGORIZED NOTES & NOTES HUB (PARTIAL DOM UPDATES + JSON SYNC)
+    // =========================================================================
+    let pageNoteSelectedCat = NOTE_CATEGORIES[0].id;
+    let editingNoteId = null;
+
+    let hubNoteFilterCat = 'all';
+    let hubNoteFilterStage = 'all';
+    let hubNoteViewMode = 'time';
+    let hubNoteSearch = '';
+    let hubSearchTimer = null;
+    let hubNewPanelOpen = false;
+    let hubNewSelectedCat = NOTE_CATEGORIES[0].id;
+
+    function getCategoryMeta(catId) {
+      return NOTE_CATEGORIES.find(c => c.id === catId) || NOTE_CATEGORIES[0];
+    }
+
+    function getPageStageKey(pageId) {
+      if (['w1','w2','w3','w4'].includes(pageId)) return 's1';
+      if (['w5','w6','w7','w8'].includes(pageId)) return 's2';
+      if (['w9','w10','w11','w12'].includes(pageId)) return 's3';
+      if (['w13','w14','w15','w16'].includes(pageId)) return 's4';
+      if (['p1','p2','p3','p4'].includes(pageId)) return 'projects';
+      return 'other';
+    }
+
+    function formatNoteContent(text) {
+      const safe = escapeHTML(text || '');
+      return safe
+        .replace(/`([^`]+)`/g, '<code class="font-mono text-[0.84em] px-1.5 py-0.5 rounded bg-[#8fc31f]/15 text-[#8fc31f] border border-[#8fc31f]/25">$1</code>')
+        .replace(/\n/g, '<br>');
+    }
+
+    function getAssignablePages() {
+      return ORDERED_PAGE_IDS.filter(id => !['resources', 'notes-hub', 'debug-book'].includes(id));
+    }
+
+    function renderCategoryBadge(catId) {
+      const m = getCategoryMeta(catId);
+      return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border" style="color:${m.color}; background-color:${m.bg}; border-color:${m.border};">
+        <span class="w-1.5 h-1.5 rounded-full" style="background-color:${m.color};"></span>${m.id}
+      </span>`;
+    }
+
+    function updateNoteCountersOnly() {
+      const notesBadge = document.getElementById('global-notes-count');
+      if (notesBadge) notesBadge.textContent = state.noteItems.length;
+      renderSidebar();
+    }
+
+    function refreshPageNotesDOM(pageId) {
+      const sec = document.getElementById('page-notes-section');
+      if (sec) sec.outerHTML = renderPageNotesSection(pageId);
+      updateNoteCountersOnly();
+    }
+
+    function refreshNotesHubDOM() {
+      const root = document.getElementById('notes-hub-root');
+      if (root) {
+        root.outerHTML = renderNotesHubHTML();
+        renderNotesHubList();
+      } else {
+        renderPage('notes-hub');
+      }
+      updateNoteCountersOnly();
+    }
+
+    function renderSingleNoteCard(note, showSourceLink = false) {
+      const srcPage = PAGES[note.pageId];
+      const srcTitle = srcPage ? srcPage.title : note.pageId;
+      return `
+        <div class="rounded-xl p-4 border transition hover:border-[#8fc31f]/60" style="background-color: var(--bg-card); border-color: var(--border-color);">
+          <div class="flex items-start justify-between gap-2 flex-wrap mb-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              ${renderCategoryBadge(note.category)}
+              ${showSourceLink ? `<button onclick="navigateTo('${note.pageId}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium border hover:border-[#8fc31f] hover:text-[#8fc31f] transition" style="background-color: var(--bg-main); border-color: var(--border-color); color: var(--text-muted);">📍 ${escapeHTML(srcTitle)}</button>` : ''}
+              ${note.isDemo ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-white/10" style="color: var(--text-muted);">示范</span>` : ''}
+            </div>
+            <div class="flex items-center gap-2 text-xs" style="color: var(--text-muted);">
+              <span class="font-mono text-[11px]">${escapeHTML(note.updatedAt)}</span>
+              <button onclick="copyNoteById('${note.id}')" class="hover:text-[#8fc31f] transition">复制</button>
+              <button onclick="startEditNote('${note.id}')" class="hover:text-sky-400 transition">编辑</button>
+              <button onclick="deleteNoteById('${note.id}')" class="hover:text-red-400 transition">删除</button>
+            </div>
+          </div>
+          ${note.title ? `<div class="font-bold text-sm mb-1.5">${escapeHTML(note.title)}</div>` : ''}
+          <div class="text-sm leading-relaxed opacity-90 break-words">${formatNoteContent(note.content)}</div>
+        </div>
+      `;
+    }
+
+    function renderPageNotesSection(pageId) {
+      const pageNotes = state.noteItems.filter(n => n.pageId === pageId);
+      const editingItem = editingNoteId ? state.noteItems.find(n => n.id === editingNoteId && n.pageId === pageId) : null;
+      const activeCat = editingItem ? editingItem.category : pageNoteSelectedCat;
+
+      return `
+        <div id="page-notes-section" class="mt-8 pt-6 border-t" style="border-color: var(--border-color);">
+          <div class="flex items-center justify-between flex-wrap gap-2 mb-3.5">
+            <div class="flex items-center gap-2">
+              <span class="text-base font-bold">📝 本页学习随手记</span>
+              <span class="text-xs font-mono px-2 py-0.5 rounded-full bg-[#8fc31f]/15 text-[#8fc31f]">本页 ${pageNotes.length} 条</span>
+            </div>
+            <button onclick="navigateTo('notes-hub')" class="text-xs font-semibold text-[#8fc31f] hover:underline flex items-center gap-1">
+              查看全部笔记汇总 (共 ${state.noteItems.length} 条) →
+            </button>
+          </div>
+
+          <div class="rounded-xl p-4 border mb-4 space-y-3" style="background-color: var(--bg-card); border-color: ${editingItem ? '#38bdf8' : 'var(--border-color)'};">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-xs font-semibold" style="color: var(--text-muted);">${editingItem ? '✏️ 正在编辑笔记' : '选择知识分类标签：'}</span>
+              ${editingItem ? `<button onclick="cancelEditNote()" class="text-xs text-gray-400 hover:text-white">取消编辑</button>` : ''}
+            </div>
+            <div class="flex flex-wrap gap-1.5" id="page-note-cat-pills">
+              ${NOTE_CATEGORIES.map(c => {
+                const on = c.id === activeCat;
+                return `<button type="button" onclick="selectPageNoteCat('${c.id}')"
+                  class="px-2.5 py-1 rounded-full text-xs font-medium border transition"
+                  style="${on ? `color:${c.color}; background-color:${c.bg}; border-color:${c.color}; font-weight:700;` : 'border-color: var(--border-color); color: var(--text-muted);'}">
+                  ${c.id}
+                </button>`;
+              }).join('')}
+            </div>
+            <input id="page-note-title" type="text" value="${editingItem ? escapeHTML(editingItem.title) : ''}"
+                   placeholder="笔记小标题（选填，例如：TF2 坐标树注意点）"
+                   class="w-full px-3 py-2 rounded-lg border text-sm outline-none focus:border-[#8fc31f]"
+                   style="background-color: var(--bg-main); border-color: var(--border-color);" />
+            <textarea id="page-note-content" rows="3"
+                      onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();savePageNote('${pageId}');}"
+                      placeholder="记录本周看懂的公式、调通的参数或疑问（支持反引号 \`代码\` 高亮，按 Ctrl+Enter 快捷保存）..."
+                      class="w-full p-3 rounded-lg border text-sm outline-none focus:border-[#8fc31f] transition"
+                      style="background-color: var(--bg-main); border-color: var(--border-color);">${editingItem ? escapeHTML(editingItem.content) : ''}</textarea>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px]" style="color: var(--text-muted);">自动持久化至浏览器 localStorage</span>
+              <button onclick="savePageNote('${pageId}')" class="px-4 py-1.5 rounded-lg bg-[#8fc31f] hover:bg-[#a3dc29] text-[#111214] font-bold text-xs transition">
+                ${editingItem ? '保存修改' : '+ 保存笔记'}
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            ${pageNotes.length ? pageNotes.map(n => renderSingleNoteCard(n, false)).join('') : `
+              <div class="text-xs py-6 text-center rounded-xl border border-dashed" style="border-color: var(--border-color); color: var(--text-muted);">
+                本页暂无分类随手记，可在上方选择标签记录第一条学习心得
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    window.selectPageNoteCat = function(catId) {
+      pageNoteSelectedCat = catId;
+      const container = document.getElementById('page-note-cat-pills');
+      if (container) {
+        container.innerHTML = NOTE_CATEGORIES.map(c => {
+          const on = c.id === catId;
+          return `<button type="button" onclick="selectPageNoteCat('${c.id}')"
+            class="px-2.5 py-1 rounded-full text-xs font-medium border transition"
+            style="${on ? `color:${c.color}; background-color:${c.bg}; border-color:${c.color}; font-weight:700;` : 'border-color: var(--border-color); color: var(--text-muted);'}">
+            ${c.id}
+          </button>`;
+        }).join('');
+      }
+    };
+
+    window.savePageNote = function(pageId) {
+      const title = (document.getElementById('page-note-title')?.value || '').trim();
+      const content = (document.getElementById('page-note-content')?.value || '').trim();
+      if (!content) { showToast('请输入笔记正文内容'); return; }
+
+      const nowStr = new Date().toLocaleString('zh-CN', { hour12: false }).slice(0, 16);
+      if (editingNoteId) {
+        const idx = state.noteItems.findIndex(n => n.id === editingNoteId);
+        if (idx !== -1) {
+          state.noteItems[idx] = { ...state.noteItems[idx], category: pageNoteSelectedCat, title, content, updatedAt: nowStr, isDemo: false };
+        }
+        editingNoteId = null;
+        showToast('笔记已更新');
+      } else {
+        state.noteItems.unshift({ id: 'note-' + Date.now(), pageId, category: pageNoteSelectedCat, title, content, updatedAt: nowStr, isDemo: false });
+        showToast('已保存到本页与笔记汇总中心');
+      }
+      saveNoteItems();
+      refreshPageNotesDOM(pageId);
+    };
+
+    window.startEditNote = function(noteId) {
+      const item = state.noteItems.find(n => n.id === noteId);
+      if (!item) return;
+      editingNoteId = noteId;
+      pageNoteSelectedCat = item.category;
+      if (state.currentPageId === 'notes-hub') {
+        hubNewPanelOpen = true;
+        hubNewSelectedCat = item.category;
+        refreshNotesHubDOM();
+        requestAnimationFrame(() => document.getElementById('hub-new-note-panel')?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+      } else {
+        refreshPageNotesDOM(state.currentPageId);
+        requestAnimationFrame(() => document.getElementById('page-notes-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+      }
+    };
+
+    window.cancelEditNote = function() {
+      editingNoteId = null;
+      if (state.currentPageId === 'notes-hub') { hubNewPanelOpen = false; refreshNotesHubDOM(); }
+      else refreshPageNotesDOM(state.currentPageId);
+    };
+
+    window.deleteNoteById = function(noteId) {
+      state.noteItems = state.noteItems.filter(n => n.id !== noteId);
+      if (editingNoteId === noteId) editingNoteId = null;
+      saveNoteItems();
+      if (state.currentPageId === 'notes-hub') refreshNotesHubDOM();
+      else refreshPageNotesDOM(state.currentPageId);
+      showToast('已删除该笔记');
+    };
+
+    window.copyNoteById = function(noteId) {
+      const item = state.noteItems.find(n => n.id === noteId);
+      if (!item) return;
+      copyText(`[${item.category}] ${item.title ? item.title + '\n' : ''}${item.content}`, '笔记内容已复制');
+    };
+
+    function getFilteredHubNotes() {
+      const kw = hubNoteSearch.trim().toLowerCase();
+      return state.noteItems.filter(n => {
+        const okCat = hubNoteFilterCat === 'all' || n.category === hubNoteFilterCat;
+        const okStage = hubNoteFilterStage === 'all' || getPageStageKey(n.pageId) === hubNoteFilterStage;
+        const pTitle = PAGES[n.pageId] ? PAGES[n.pageId].title : n.pageId;
+        const okKw = !kw || (n.title + ' ' + n.content + ' ' + n.category + ' ' + pTitle).toLowerCase().includes(kw);
+        return okCat && okStage && okKw;
+      });
+    }
+
+    function renderHubCatPillsHTML() {
+      const countMap = {};
+      state.noteItems.forEach(n => { countMap[n.category] = (countMap[n.category] || 0) + 1; });
+      return `
+        <button onclick="setHubNoteCat('all')" class="px-2.5 py-1 rounded-full text-xs border transition ${hubNoteFilterCat === 'all' ? 'bg-[#8fc31f] text-[#111214] border-[#8fc31f] font-bold' : 'hover:border-[#8fc31f]'}" style="${hubNoteFilterCat === 'all' ? '' : 'border-color: var(--border-color);'}">
+          全部分类 (${state.noteItems.length})
+        </button>
+        ${NOTE_CATEGORIES.map(c => {
+          const cnt = countMap[c.id] || 0;
+          const on = hubNoteFilterCat === c.id;
+          return `<button onclick="setHubNoteCat('${c.id}')" class="px-2.5 py-1 rounded-full text-xs border transition"
+            style="${on ? `color:#111214; background-color:${c.color}; border-color:${c.color}; font-weight:700;` : `color:${c.color}; background-color:${c.bg}; border-color:${c.border};`}">
+            ${c.id} (${cnt})
+          </button>`;
+        }).join('')}
+      `;
+    }
+
+    function renderHubViewButtonsHTML() {
+      return `
+        <button onclick="setHubNoteView('time')" class="px-2.5 py-1.5 transition ${hubNoteViewMode==='time' ? 'bg-[#8fc31f] text-[#111214] font-bold' : 'hover:text-[#8fc31f]'}">按时间倒序</button>
+        <button onclick="setHubNoteView('category')" class="px-2.5 py-1.5 border-l transition ${hubNoteViewMode==='category' ? 'bg-[#8fc31f] text-[#111214] font-bold' : 'hover:text-[#8fc31f]'}" style="border-color: var(--border-color);">按分类分组</button>
+        <button onclick="setHubNoteView('page')" class="px-2.5 py-1.5 border-l transition ${hubNoteViewMode==='page' ? 'bg-[#8fc31f] text-[#111214] font-bold' : 'hover:text-[#8fc31f]'}" style="border-color: var(--border-color);">按周次分组</button>
+      `;
+    }
+
+    function renderNotesHubHTML() {
+      const recordedPages = new Set(state.noteItems.map(n => n.pageId)).size;
+      const editingItem = editingNoteId ? state.noteItems.find(n => n.id === editingNoteId) : null;
+      const activeNewCat = editingItem ? editingItem.category : hubNewSelectedCat;
+      const activeNewPage = editingItem ? editingItem.pageId : 'w1';
+
+      return `
+        <div id="notes-hub-root">
+          <div class="rounded-xl p-4 sm:p-5 border mb-5" style="background-color: var(--bg-card); border-color: var(--border-color);">
+            <div class="flex items-center justify-between flex-wrap gap-3 mb-3.5">
+              <div class="flex items-center gap-4">
+                <div>
+                  <div class="text-xs" style="color: var(--text-muted);">累计笔记</div>
+                  <div class="text-2xl font-extrabold font-mono text-[#8fc31f]">${state.noteItems.length} <span class="text-xs font-normal" style="color: var(--text-muted);">条</span></div>
+                </div>
+                <div class="h-8 w-px" style="background-color: var(--border-color);"></div>
+                <div>
+                  <div class="text-xs" style="color: var(--text-muted);">已覆盖页面</div>
+                  <div class="text-2xl font-extrabold font-mono">${recordedPages} <span class="text-xs font-normal" style="color: var(--text-muted);">页</span></div>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="toggleHubNewPanel()" class="px-3.5 py-2 rounded-lg bg-[#8fc31f] hover:bg-[#a3dc29] text-[#111214] font-bold text-xs transition">
+                  ${hubNewPanelOpen ? '收起新建面板' : '+ 新建笔记'}
+                </button>
+                <button onclick="exportNotesMarkdown(true)" class="px-3 py-2 rounded-lg border hover:border-[#8fc31f] text-xs font-medium transition" style="border-color: var(--border-color);">导出当前筛选 (.md)</button>
+                <button onclick="exportNotesMarkdown(false)" class="px-3 py-2 rounded-lg border hover:border-[#8fc31f] text-xs font-medium transition" style="border-color: var(--border-color);">导出全部分类 (.md)</button>
+                <button onclick="exportBackupJSON()" class="px-3 py-2 rounded-lg border hover:border-sky-400 text-sky-400 text-xs font-medium transition" style="border-color: var(--border-color);" title="导出打卡+笔记+排错全量存档，方便双系统迁移">备份存档 (.json)</button>
+                <button onclick="triggerImportBackupJSON()" class="px-3 py-2 rounded-lg border hover:border-amber-400 text-amber-400 text-xs font-medium transition" style="border-color: var(--border-color);">恢复存档</button>
+                <input id="json-backup-input" type="file" accept=".json,application/json" class="hidden" onchange="importBackupJSON(event)" />
+              </div>
+            </div>
+
+            <div id="hub-cat-pills" class="flex flex-wrap gap-2 pt-3 border-t" style="border-color: var(--border-color);">
+              ${renderHubCatPillsHTML()}
+            </div>
+          </div>
+
+          <div id="hub-new-note-panel" class="${hubNewPanelOpen ? '' : 'hidden'} rounded-xl p-4 sm:p-5 border mb-5 space-y-3" style="background-color: var(--bg-card); border-color: ${editingItem ? '#38bdf8' : '#8fc31f'};">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-bold text-[#8fc31f]">${editingItem ? '✏️ 编辑笔记（将自动同步回原页面）' : '✨ 新建分类笔记（自动同步回对应周次页面）'}</span>
+              <button onclick="cancelEditNote()" class="text-xs text-gray-400 hover:text-white">关闭</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs mb-1" style="color: var(--text-muted);">归属学习页面</label>
+                <select id="hub-new-page" class="w-full px-3 py-2 rounded-lg border text-sm outline-none focus:border-[#8fc31f]" style="background-color: var(--bg-main); border-color: var(--border-color);">
+                  ${getAssignablePages().map(pid => `<option value="${pid}" ${pid === activeNewPage ? 'selected' : ''}>${PAGES[pid].title}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs mb-1" style="color: var(--text-muted);">笔记小标题（选填）</label>
+                <input id="hub-new-title" type="text" value="${editingItem ? escapeHTML(editingItem.title) : ''}" placeholder="输入小标题..." class="w-full px-3 py-2 rounded-lg border text-sm outline-none focus:border-[#8fc31f]" style="background-color: var(--bg-main); border-color: var(--border-color);" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs mb-1.5" style="color: var(--text-muted);">知识分类</label>
+              <div class="flex flex-wrap gap-1.5" id="hub-new-cat-pills">
+                ${NOTE_CATEGORIES.map(c => {
+                  const on = c.id === activeNewCat;
+                  return `<button type="button" onclick="selectHubNewCat('${c.id}')" class="px-2.5 py-1 rounded-full text-xs border transition"
+                    style="${on ? `color:${c.color}; background-color:${c.bg}; border-color:${c.color}; font-weight:700;` : 'border-color: var(--border-color); color: var(--text-muted);'}">${c.id}</button>`;
+                }).join('')}
+              </div>
+            </div>
+            <textarea id="hub-new-content" rows="3" placeholder="输入笔记正文（支持反引号 \`代码\` 高亮）..."
+                      class="w-full p-3 rounded-lg border text-sm outline-none focus:border-[#8fc31f]"
+                      style="background-color: var(--bg-main); border-color: var(--border-color);">${editingItem ? escapeHTML(editingItem.content) : ''}</textarea>
+            <div class="flex justify-end gap-2">
+              <button onclick="cancelEditNote()" class="px-3.5 py-1.5 rounded-lg border text-xs" style="border-color: var(--border-color);">取消</button>
+              <button onclick="saveHubNote()" class="px-4 py-1.5 rounded-lg bg-[#8fc31f] hover:bg-[#a3dc29] text-[#111214] font-bold text-xs transition">${editingItem ? '保存修改' : '确认保存'}</button>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-5">
+            <div class="flex flex-wrap items-center gap-2">
+              <select onchange="setHubNoteStage(this.value)" class="px-3 py-1.5 rounded-lg border text-xs outline-none focus:border-[#8fc31f]" style="background-color: var(--bg-card); border-color: var(--border-color);">
+                <option value="all" ${hubNoteFilterStage==='all'?'selected':''}>全部阶段/来源</option>
+                <option value="s1" ${hubNoteFilterStage==='s1'?'selected':''}>阶段一 (W1–W4)</option>
+                <option value="s2" ${hubNoteFilterStage==='s2'?'selected':''}>阶段二 (W5–W8)</option>
+                <option value="s3" ${hubNoteFilterStage==='s3'?'selected':''}>阶段三 (W9–W12)</option>
+                <option value="s4" ${hubNoteFilterStage==='s4'?'selected':''}>阶段四 (W13–W16)</option>
+                <option value="projects" ${hubNoteFilterStage==='projects'?'selected':''}>★ 阶段实战作业</option>
+                <option value="other" ${hubNoteFilterStage==='other'?'selected':''}>其他页面</option>
+              </select>
+
+              <div id="hub-view-buttons" class="inline-flex rounded-lg border overflow-hidden text-xs" style="border-color: var(--border-color); background-color: var(--bg-card);">
+                ${renderHubViewButtonsHTML()}
+              </div>
+            </div>
+
+            <input type="text" value="${escapeHTML(hubNoteSearch)}" oninput="setHubNoteSearch(this.value)"
+                   placeholder="搜索笔记标题、正文或周次..."
+                   class="px-3 py-1.5 rounded-lg border text-xs outline-none focus:border-[#8fc31f] sm:w-56"
+                   style="background-color: var(--bg-card); border-color: var(--border-color);" />
+          </div>
+
+          <div id="hub-notes-list" class="space-y-4"></div>
+        </div>
+      `;
+    }
+
+    function renderNotesHubList() {
+      const el = document.getElementById('hub-notes-list');
+      if (!el) return;
+      const items = getFilteredHubNotes();
+      if (!items.length) {
+        el.innerHTML = `<div class="py-12 text-center text-sm rounded-xl border border-dashed" style="border-color: var(--border-color); color: var(--text-muted);">当前筛选条件下暂无笔记，点击上方「+ 新建笔记」或前往任意周次页面底部记录吧！</div>`;
+        return;
+      }
+
+      if (hubNoteViewMode === 'time') {
+        el.innerHTML = `<div class="space-y-3">${items.map(n => renderSingleNoteCard(n, true)).join('')}</div>`;
+        return;
+      }
+
+      if (hubNoteViewMode === 'category') {
+        const parts = [];
+        NOTE_CATEGORIES.forEach(c => {
+          const group = items.filter(n => n.category === c.id);
+          if (!group.length) return;
+          parts.push(`
+            <div class="space-y-2.5">
+              <div class="flex items-center gap-2 pb-1.5 border-b" style="border-color: var(--border-color);">
+                <span class="w-2.5 h-2.5 rounded-full" style="background-color:${c.color};"></span>
+                <span class="font-bold text-sm" style="color:${c.color};">${c.id}</span>
+                <span class="text-xs font-mono" style="color: var(--text-muted);">(${group.length} 条)</span>
+              </div>
+              ${group.map(n => renderSingleNoteCard(n, true)).join('')}
+            </div>
+          `);
+        });
+        el.innerHTML = parts.join('');
+        return;
+      }
+
+      const parts = [];
+      ORDERED_PAGE_IDS.forEach(pid => {
+        const group = items.filter(n => n.pageId === pid);
+        if (!group.length) return;
+        const pTitle = PAGES[pid] ? PAGES[pid].title : pid;
+        parts.push(`
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between pb-1.5 border-b" style="border-color: var(--border-color);">
+              <button onclick="navigateTo('${pid}')" class="font-bold text-sm hover:text-[#8fc31f] transition flex items-center gap-1.5">
+                <span>📍 ${escapeHTML(pTitle)}</span>
+                <span class="text-xs font-mono font-normal" style="color: var(--text-muted);">(${group.length} 条)</span>
+              </button>
+              <button onclick="navigateTo('${pid}')" class="text-xs text-[#8fc31f] hover:underline">前往该页 →</button>
+            </div>
+            ${group.map(n => renderSingleNoteCard(n, false)).join('')}
+          </div>
+        `);
+      });
+      el.innerHTML = parts.join('');
+    }
+
+    window.toggleHubNewPanel = function() {
+      hubNewPanelOpen = !hubNewPanelOpen;
+      if (!hubNewPanelOpen) editingNoteId = null;
+      refreshNotesHubDOM();
+    };
+    window.selectHubNewCat = function(catId) {
+      hubNewSelectedCat = catId;
+      const container = document.getElementById('hub-new-cat-pills');
+      if (container) {
+        container.innerHTML = NOTE_CATEGORIES.map(c => {
+          const on = c.id === catId;
+          return `<button type="button" onclick="selectHubNewCat('${c.id}')" class="px-2.5 py-1 rounded-full text-xs border transition"
+            style="${on ? `color:${c.color}; background-color:${c.bg}; border-color:${c.color}; font-weight:700;` : 'border-color: var(--border-color); color: var(--text-muted);'}">${c.id}</button>`;
+        }).join('');
+      }
+    };
+    window.saveHubNote = function() {
+      const pageId = document.getElementById('hub-new-page').value;
+      const title = document.getElementById('hub-new-title').value.trim();
+      const content = document.getElementById('hub-new-content').value.trim();
+      if (!content) { showToast('请输入笔记正文内容'); return; }
+      const nowStr = new Date().toLocaleString('zh-CN', { hour12: false }).slice(0, 16);
+      if (editingNoteId) {
+        const idx = state.noteItems.findIndex(n => n.id === editingNoteId);
+        if (idx !== -1) state.noteItems[idx] = { ...state.noteItems[idx], pageId, category: hubNewSelectedCat, title, content, updatedAt: nowStr, isDemo: false };
+        editingNoteId = null;
+        showToast('笔记已更新');
+      } else {
+        state.noteItems.unshift({ id: 'note-' + Date.now(), pageId, category: hubNewSelectedCat, title, content, updatedAt: nowStr, isDemo: false });
+        showToast('新建笔记已保存并同步');
+      }
+      hubNewPanelOpen = false;
+      saveNoteItems();
+      refreshNotesHubDOM();
+    };
+    window.setHubNoteCat = function(cat) {
+      hubNoteFilterCat = cat;
+      const pills = document.getElementById('hub-cat-pills');
+      if (pills) pills.innerHTML = renderHubCatPillsHTML();
+      renderNotesHubList();
+    };
+    window.setHubNoteStage = function(st) { hubNoteFilterStage = st; renderNotesHubList(); };
+    window.setHubNoteView = function(mode) {
+      hubNoteViewMode = mode;
+      const btns = document.getElementById('hub-view-buttons');
+      if (btns) btns.innerHTML = renderHubViewButtonsHTML();
+      renderNotesHubList();
+    };
+    window.setHubNoteSearch = function(val) {
+      hubNoteSearch = val;
+      if (hubSearchTimer) clearTimeout(hubSearchTimer);
+      hubSearchTimer = setTimeout(() => renderNotesHubList(), 120);
+    };
+
+    // =========================================================================
+    // 8. EXPORT & JSON ARCHIVE BACKUP/RESTORE
+    // =========================================================================
+    function downloadTextFile(filename, content, mime = 'text/plain;charset=utf-8') {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    window.exportNotesMarkdown = function(onlyFiltered) {
+      const list = onlyFiltered ? getFilteredHubNotes() : state.noteItems;
+      const lines = [`# reBot B601-DM 分类学习笔记汇总`, `> 导出时间：${new Date().toLocaleString('zh-CN')}`, ''];
+      NOTE_CATEGORIES.forEach(c => {
+        const group = list.filter(n => n.category === c.id);
+        if (!group.length) return;
+        lines.push(`## ${c.id} (${group.length} 条)`, '');
+        group.forEach(n => {
+          const pTitle = PAGES[n.pageId] ? PAGES[n.pageId].title : n.pageId;
+          lines.push(`### ${n.title || '无标题笔记'}`, `- 来源：${pTitle} | 时间：${n.updatedAt}`, '', n.content, '');
+        });
+      });
+      downloadTextFile(`reBot_Notes_${new Date().toISOString().slice(0,10)}.md`, lines.join('\n'), 'text/markdown;charset=utf-8');
+      showToast('分类笔记 Markdown 已导出');
+    };
+
+    window.exportFullMarkdown = function() {
+      const lines = [`# reBot B601-DM 研一具身智能学习全记录`, `> 导出时间：${new Date().toLocaleString('zh-CN')}`, '', '## 一、任务打卡进度', ''];
+      ORDERED_PAGE_IDS.forEach(pid => {
+        const p = PAGES[pid];
+        if (p.tasks && p.tasks.length) {
+          lines.push(`### ${p.title}`);
+          p.tasks.forEach(t => lines.push(`- [${state.checks[t.id] ? 'x' : ' '}] ${t.text}`));
+          lines.push('');
+        }
+      });
+      lines.push('## 二、分类学习笔记', '');
+      state.noteItems.forEach(n => {
+        lines.push(`- **[${n.category}] ${n.title || ''}** (${n.pageId} · ${n.updatedAt}): ${n.content}`);
+      });
+      lines.push('', '## 三、我的排错手册', '');
+      state.debugs.forEach(d => {
+        lines.push(`### [${d.tag}] ${d.title}`, `- 现象：${d.symptom}`, `- 解决：${d.solution}`, '');
+      });
+      downloadTextFile(`reBot_StudyWiki_Full_${new Date().toISOString().slice(0,10)}.md`, lines.join('\n'), 'text/markdown;charset=utf-8');
+      showToast('完整学习记录 (.md) 已导出');
+    };
+
+    window.exportBackupJSON = function() {
+      const payload = {
+        version: 'rebot_wiki_v3',
+        exportedAt: new Date().toISOString(),
+        checks: state.checks,
+        noteItems: state.noteItems,
+        debugs: state.debugs
+      };
+      downloadTextFile(`reBot_StudyWiki_Backup_${new Date().toISOString().slice(0,10)}.json`, JSON.stringify(payload, null, 2), 'application/json;charset=utf-8');
+      showToast('全部进度、笔记与排错存档已导出');
+    };
+
+    window.triggerImportBackupJSON = function() {
+      const input = document.getElementById('json-backup-input');
+      if (input) { input.value = ''; input.click(); }
+    };
+
+    window.importBackupJSON = function(evt) {
+      const file = evt.target && evt.target.files && evt.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (data.checks && typeof data.checks === 'object') { state.checks = data.checks; saveChecks(); }
+          if (Array.isArray(data.noteItems)) { state.noteItems = data.noteItems; saveNoteItems(); }
+          if (Array.isArray(data.debugs)) { state.debugs = data.debugs; saveDebugs(); }
+          updateProgressUI();
+          refreshNotesHubDOM();
+          showToast('存档恢复成功，全部数据已同步');
+        } catch (err) {
+          showToast('存档文件格式无效，请选择导出的 .json 文件');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+    };
+
+    // =========================================================================
+    // 9. SIDEBAR, PAGE RENDERER, CHECKLIST & SCROLL-SPY TOC
+    // =========================================================================
+    function renderSidebar() {
+      const container = document.getElementById('sidebar-nav');
+      if (!container) return;
+      const noteCountMap = {};
+      for (let i = 0; i < state.noteItems.length; i++) {
+        const pid = state.noteItems[i].pageId;
+        noteCountMap[pid] = (noteCountMap[pid] || 0) + 1;
+      }
+      const parts = [];
+      CATEGORIES.forEach(cat => {
+        parts.push(`<div class="seeed-cat-title">${cat.title}</div><div class="space-y-0.5">`);
+        cat.pages.forEach(pid => {
+          const p = PAGES[pid];
+          const isActive = pid === state.currentPageId;
+          const total = p.tasks ? p.tasks.length : 0;
+          const done = p.tasks ? p.tasks.filter(t => state.checks[t.id]).length : 0;
+          const pageNoteCnt = pid === 'notes-hub' ? state.noteItems.length : (noteCountMap[pid] || 0);
+          let icon = '';
+          if (pid === 'notes-hub') {
+            icon = `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#8fc31f]/20 text-[#8fc31f] shrink-0">${pageNoteCnt}</span>`;
+          } else {
+            const noteBadge = pageNoteCnt > 0 ? `<span class="text-[10px] font-mono text-sky-400/90 shrink-0" title="本页有 ${pageNoteCnt} 条笔记">📝${pageNoteCnt}</span>` : '';
+            let progBadge = '';
+            if (total > 0) {
+              if (done === total) progBadge = `<span class="w-4 h-4 rounded-full bg-[#8fc31f]/20 text-[#8fc31f] flex items-center justify-center shrink-0 text-[10px]">✓</span>`;
+              else if (done > 0) progBadge = `<span class="text-[10px] font-mono text-[#8fc31f] shrink-0">${done}/${total}</span>`;
+              else progBadge = `<span class="w-1.5 h-1.5 rounded-full bg-gray-600/60 shrink-0"></span>`;
+            }
+            icon = `<span class="flex items-center gap-1.5 shrink-0">${noteBadge}${progBadge}</span>`;
+          }
+          const cls = isActive
+            ? 'bg-[#8fc31f]/15 text-[#8fc31f] font-semibold'
+            : (p.isProject ? 'text-amber-400/90 hover:bg-white/5 hover:text-amber-300' : 'hover:bg-white/5 hover:text-[#8fc31f]');
+          parts.push(`
+            <button onclick="navigateTo('${pid}')"
+                    class="w-full text-left px-3 py-2 rounded-lg text-[13px] flex items-center justify-between gap-2 transition ${cls}">
+              <span class="truncate">${p.title}</span>${icon}
+            </button>`);
+        });
+        parts.push(`</div>`);
+      });
+      container.innerHTML = parts.join('');
+    }
+
+    function updateProgressUI() {
+      let total = 0, done = 0;
+      ORDERED_PAGE_IDS.forEach(pid => {
+        const tks = PAGES[pid].tasks || [];
+        total += tks.length;
+        tks.forEach(t => { if (state.checks[t.id]) done++; });
+      });
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      const bar = document.getElementById('global-progress-bar');
+      const txt = document.getElementById('global-progress-text');
+      const notesBadge = document.getElementById('global-notes-count');
+      if (bar) bar.style.width = pct + '%';
+      if (txt) txt.textContent = pct + '%';
+      if (notesBadge) notesBadge.textContent = state.noteItems.length;
+
+      // Right TOC page progress
+      const p = PAGES[state.currentPageId];
+      const rpWrap = document.getElementById('right-page-progress');
+      if (rpWrap && p && p.tasks && p.tasks.length) {
+        const pDone = p.tasks.filter(t => state.checks[t.id]).length;
+        const pPct = Math.round((pDone / p.tasks.length) * 100);
+        rpWrap.classList.remove('hidden');
+        document.getElementById('right-page-progress-text').textContent = `${pDone}/${p.tasks.length}`;
+        document.getElementById('right-page-progress-bar').style.width = pPct + '%';
+      } else if (rpWrap) {
+        rpWrap.classList.add('hidden');
+      }
+    }
+
+    window.toggleTaskCheck = function(taskId) {
+      state.checks[taskId] = !state.checks[taskId];
+      saveChecks();
+      const row = document.getElementById('task-row-' + taskId);
+      if (row) {
+        const checked = !!state.checks[taskId];
+        row.classList.toggle('opacity-65', checked);
+        const textEl = row.querySelector('.task-text');
+        if (textEl) textEl.classList.toggle('line-through', checked);
+      }
+      renderSidebar();
+      updateProgressUI();
+    };
+
+    function renderTasksSection(p) {
+      if (!p.tasks || !p.tasks.length) return '';
+      return `
+        <div id="sec-checklist" class="mt-8 rounded-xl p-4 sm:p-5 border" style="background-color: var(--bg-card); border-color: var(--border-color);">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-base font-bold m-0">✅ 本页实战任务打卡</h2>
+            <span class="text-xs font-mono text-[#8fc31f]">自动保存进度</span>
+          </div>
+          <div class="space-y-2">
+            ${p.tasks.map(t => {
+              const checked = !!state.checks[t.id];
+              return `
+                <label id="task-row-${t.id}" class="flex items-start gap-3 p-2.5 rounded-lg border cursor-pointer hover:border-[#8fc31f]/60 transition ${checked ? 'opacity-65' : ''}"
+                       style="background-color: var(--bg-main); border-color: var(--border-color);">
+                  <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleTaskCheck('${t.id}')"
+                         class="mt-0.5 w-4 h-4 accent-[#8fc31f] rounded shrink-0 cursor-pointer" />
+                  <span class="task-text text-sm leading-snug ${checked ? 'line-through' : ''}">${t.text}</span>
+                </label>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPrevNextFooter(pageId) {
+      const idx = ORDERED_PAGE_IDS.indexOf(pageId);
+      const prevId = idx > 0 ? ORDERED_PAGE_IDS[idx - 1] : null;
+      const nextId = idx >= 0 && idx < ORDERED_PAGE_IDS.length - 1 ? ORDERED_PAGE_IDS[idx + 1] : null;
+      return `
+        <div class="mt-10 pt-6 border-t grid grid-cols-1 sm:grid-cols-2 gap-3" style="border-color: var(--border-color);">
+          ${prevId ? `
+            <button onclick="navigateTo('${prevId}')" class="text-left p-4 rounded-xl border hover:border-[#8fc31f] transition" style="background-color: var(--bg-card); border-color: var(--border-color);">
+              <div class="text-[11px]" style="color: var(--text-muted);">← 上一篇</div>
+              <div class="font-bold text-sm mt-1 truncate">${PAGES[prevId].title}</div>
+            </button>` : '<div></div>'}
+          ${nextId ? `
+            <button onclick="navigateTo('${nextId}')" class="text-right p-4 rounded-xl border hover:border-[#8fc31f] transition" style="background-color: var(--bg-card); border-color: var(--border-color);">
+              <div class="text-[11px]" style="color: var(--text-muted);">下一篇 →</div>
+              <div class="font-bold text-sm mt-1 truncate">${PAGES[nextId].title}</div>
+            </button>` : '<div></div>'}
+        </div>
+      `;
+    }
+
+    function buildRightTOC() {
+      const tocEl = document.getElementById('right-toc');
+      const mainEl = document.getElementById('main-content');
+      if (!tocEl || !mainEl) return;
+      const headings = Array.from(mainEl.querySelectorAll('h2, #page-notes-section')).filter(el => el.textContent.trim());
+      if (!headings.length) {
+        tocEl.innerHTML = `<div class="text-[11px]" style="color: var(--text-muted);">本页无子标题</div>`;
+        return;
+      }
+      tocEl.innerHTML = headings.map((h, i) => {
+        if (!h.id) h.id = 'auto-h-' + i;
+        const label = h.id === 'page-notes-section' ? '📝 本页随手记' : h.textContent.trim();
+        return `<a href="#${h.id}" onclick="event.preventDefault(); document.getElementById('${h.id}')?.scrollIntoView({behavior:'smooth', block:'start'});"
+                   data-toc-id="${h.id}" class="block pl-2.5 py-0.5 border-l-2 border-transparent hover:text-[#8fc31f] transition truncate"
+                   style="color: var(--text-muted);">${escapeHTML(label)}</a>`;
+      }).join('');
+    }
+
+    let scrollRaf = null;
+    window.addEventListener('scroll', () => {
+      if (scrollRaf) return;
+      scrollRaf = requestAnimationFrame(() => {
+        scrollRaf = null;
+        const links = document.querySelectorAll('#right-toc a[data-toc-id]');
+        if (!links.length) return;
+        let currentId = links[0].getAttribute('data-toc-id');
+        for (const a of links) {
+          const target = document.getElementById(a.getAttribute('data-toc-id'));
+          if (target && target.getBoundingClientRect().top <= 120) {
+            currentId = a.getAttribute('data-toc-id');
+          }
+        }
+        links.forEach(a => a.classList.toggle('toc-link-active', a.getAttribute('data-toc-id') === currentId));
+      });
+    }, { passive: true });
+
+    function renderPage(pageId) {
+      const p = PAGES[pageId] || PAGES.overview;
+      state.currentPageId = p.id;
+      editingNoteId = null;
+
+      let bodyHtml = p.content || '';
+      if (p.isCustomResources) bodyHtml = renderResourcesHubHTML();
+      if (p.isCustomNotesHub) bodyHtml = renderNotesHubHTML();
+      if (p.isCustomDebug) bodyHtml = renderDebugBookHTML();
+
+      const showPageNotes = !p.isCustomResources && !p.isCustomNotesHub && !p.isCustomDebug;
+
+      const html = `
+        <div class="mb-6 pb-5 border-b" style="border-color: var(--border-color);">
+          <div class="text-xs font-mono text-[#8fc31f] font-semibold mb-1.5">${p.cat}</div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">${p.title}</h1>
+          ${p.badges && p.badges.length ? `
+            <div class="flex flex-wrap gap-1.5 mt-3">
+              ${p.badges.map(b => `<span class="px-2 py-0.5 rounded-md text-[11px] font-medium border" style="background-color: var(--bg-card); border-color: var(--border-color); color: var(--text-muted);">${b}</span>`).join('')}
+            </div>` : ''}
+        </div>
+
+        <div>${bodyHtml}</div>
+        ${renderTasksSection(p)}
+        ${showPageNotes ? renderPageNotesSection(p.id) : ''}
+        ${renderPrevNextFooter(p.id)}
+      `;
+
+      document.getElementById('main-content').innerHTML = html;
+      safeSaveLastPage(p.id);
+
+      if (p.isCustomDebug) renderDebugList();
+      if (p.isCustomResources) { hubTypeFilter = 'all'; hubStageFilter = 'all'; renderHubGrid(); }
+      if (p.isCustomNotesHub) renderNotesHubList();
+
+      renderSidebar();
+      updateProgressUI();
+      requestAnimationFrame(() => buildRightTOC());
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    window.navigateTo = function(pageId) {
+      toggleMobileSidebar(false);
+      renderPage(pageId);
+    };
+
+    function syncPageFromHash() {
+      const hashId = (window.location.hash || '').replace(/^#/, '').trim();
+      if (VALID_PAGE_IDS.has(hashId) && hashId !== state.currentPageId) {
+        renderPage(hashId);
+      }
+    }
+    window.addEventListener('hashchange', syncPageFromHash);
+    window.addEventListener('popstate', syncPageFromHash);
+
+    // =========================================================================
+    // 10. CTRL+K GLOBAL SEARCH (CACHED + DEBOUNCED)
+    // =========================================================================
+    let searchTimer = null;
+    const PAGE_SEARCH_CACHE = {};
+
+    window.openSearchModal = function() {
+      const modal = document.getElementById('search-modal');
+      const input = document.getElementById('search-input');
+      if (!modal || !input) return;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      input.value = '';
+      renderSearchResults('');
+      setTimeout(() => input.focus(), 30);
+    };
+
+    window.closeSearchModal = function() {
+      const modal = document.getElementById('search-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    window.handleSearchInput = function(val) {
+      if (searchTimer) clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => renderSearchResults(val), 100);
+    };
+
+    function renderSearchResults(rawKw) {
+      const box = document.getElementById('search-results');
+      if (!box) return;
+      const kw = rawKw.trim().toLowerCase();
+
+      const pageHits = ORDERED_PAGE_IDS.map(id => PAGES[id]).filter(p => {
+        if (!kw) return true;
+        if (!PAGE_SEARCH_CACHE[p.id]) {
+          const plain = (p.content || '').replace(/<[^>]+>/g, ' ');
+          PAGE_SEARCH_CACHE[p.id] = (p.title + ' ' + p.cat + ' ' + (p.badges || []).join(' ') + ' ' + plain).toLowerCase();
+        }
+        return PAGE_SEARCH_CACHE[p.id].includes(kw);
+      }).slice(0, 6);
+
+      const noteHits = state.noteItems.filter(n => !kw || (n.title + ' ' + n.content + ' ' + n.category).toLowerCase().includes(kw)).slice(0, 4);
+      const resHits = kw ? RESOURCES.filter(r => (r.title + ' ' + r.desc + ' ' + r.tag).toLowerCase().includes(kw)).slice(0, 4) : [];
+
+      const htmlParts = [];
+      if (pageHits.length) {
+        htmlParts.push(`<div><div class="text-[11px] font-bold uppercase mb-1.5 px-1" style="color: var(--text-muted);">文档章节</div><div class="space-y-1">
+          ${pageHits.map(p => `<button onclick="closeSearchModal(); navigateTo('${p.id}')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-[#8fc31f]/15 hover:text-[#8fc31f] flex items-center justify-between transition">
+            <span class="font-medium truncate">${p.title}</span><span class="text-[11px] shrink-0 ml-2" style="color: var(--text-muted);">${p.cat}</span>
+          </button>`).join('')}
+        </div></div>`);
+      }
+      if (noteHits.length) {
+        htmlParts.push(`<div><div class="text-[11px] font-bold uppercase mb-1.5 px-1" style="color: var(--text-muted);">我的分类笔记</div><div class="space-y-1">
+          ${noteHits.map(n => `<button onclick="closeSearchModal(); navigateTo('${n.pageId}')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-[#8fc31f]/15 transition">
+            <div class="flex items-center gap-2">${renderCategoryBadge(n.category)}<span class="font-semibold text-xs truncate">${escapeHTML(n.title || n.content.slice(0, 30))}</span></div>
+          </button>`).join('')}
+        </div></div>`);
+      }
+      if (resHits.length) {
+        htmlParts.push(`<div><div class="text-[11px] font-bold uppercase mb-1.5 px-1" style="color: var(--text-muted);">直达外部资源</div><div class="space-y-1">
+          ${resHits.map(r => `<a href="${r.url}" target="_blank" rel="noopener noreferrer" class="block px-3 py-2 rounded-lg hover:bg-[#8fc31f]/15 hover:text-[#8fc31f] transition">
+            <div class="font-medium text-xs">${r.title} ↗</div>
+          </a>`).join('')}
+        </div></div>`);
+      }
+
+      box.innerHTML = htmlParts.length ? htmlParts.join('') : `<div class="py-8 text-center text-xs" style="color: var(--text-muted);">未找到匹配内容</div>`;
+    }
+
+    document.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openSearchModal();
+      } else if (e.key === 'Escape') {
+        closeSearchModal();
+      }
+    });
+
+    // =========================================================================
+    // 11. BOOTSTRAP
+    // =========================================================================
+    applyTheme();
+    renderPage(state.currentPageId);
+  })();
+  </script>
+</body>
+</html>
